@@ -110,10 +110,6 @@ export default async function ArchiveSlugPage({
 
   return (
     <main className={styles.page}>
-      <div className={styles.back}>
-        <Link href="/archive">← The Archive</Link>
-      </div>
-
       <div className={styles.layout}>
         {/* Media */}
         <div className={styles.media}>
@@ -126,6 +122,8 @@ export default async function ArchiveSlugPage({
 
         {/* Info */}
         <div className={styles.info}>
+          <Link href="/archive" className={styles.back}>← The Archive</Link>
+
           <p className={styles.sku}>{entry.sku}</p>
           <h1 className={styles.title}>{entry.title}</h1>
 

@@ -140,19 +140,45 @@ function buildStoredMessage(d: LeadInput): string | null {
   ].filter(Boolean).join('\n') || null
 }
 
-/** Build the description sent to Zoho CRM / Desk. SKU first for at-a-glance CRM preview. */
+/** Build the description sent to Zoho CRM / Desk, structured for easy scanning. */
 function buildCrmDescription(d: LeadInput, pageUrl?: string): string {
   const locationParts = [d.city, d.state, d.country].filter(Boolean)
-  return [
-    d.sku                ? `SKU: ${d.sku}`                             : null,
-    d.intent             ? `How can we help: ${d.intent}`             : null,
-    d.pieceTitle         ? `Piece: ${d.pieceTitle}`                   : null,
-    d.preferredDate      ? `Preferred date: ${d.preferredDate}`       : null,
-    d.phone              ? `Phone: ${d.phone}`                        : null,
-    locationParts.length ? `Location: ${locationParts.join(', ')}`    : null,
+
+  const sourceLines = [
     pageUrl              ? `Page: ${pageUrl}`                         : null,
-    d.message            || null,
-  ].filter(Boolean).join('\n') || 'Website inquiry'
+    d.intent             ? `Intent: ${d.intent}`                     : null,
+  ].filter(Boolean)
+
+  const refLines = [
+    d.sku                ? `SKU: ${d.sku}`                            : null,
+    d.pieceTitle         ? `Piece: ${d.pieceTitle}`                   : null,
+  ].filter(Boolean)
+
+  const extraLines = [
+    d.phone              ? `Phone: ${d.phone}`                        : null,
+    d.preferredDate      ? `Preferred date: ${d.preferredDate}`       : null,
+    locationParts.length ? `Location: ${locationParts.join(', ')}`    : null,
+  ].filter(Boolean)
+
+  const sections: string[] = []
+
+  if (sourceLines.length) {
+    sections.push('SOURCE\n' + sourceLines.join('\n'))
+  }
+
+  if (refLines.length) {
+    sections.push('REFERENCE\n' + refLines.join('\n'))
+  }
+
+  if (d.message?.trim()) {
+    sections.push('MESSAGE\n' + d.message.trim())
+  }
+
+  if (extraLines.length) {
+    sections.push(extraLines.join('\n'))
+  }
+
+  return sections.join('\n\n') || 'Website inquiry'
 }
 
 // ── Notification email (Zoho Mail) ───────────────────────────────────────────
@@ -232,7 +258,13 @@ async function sendNotificationEmail(
 export async function createLead(input: LeadInput): Promise<LeadResult> {
   const intent = input.intent ?? null
   const storedMessage = buildStoredMessage(input)
-  const appUrl = process.env.APP_URL ?? 'https://bezambar.com'
+  // Never let a Vercel preview domain leak into CRM records. If APP_URL is
+  // set to a vercel.app URL (happens on preview deployments), fall back to the
+  // canonical production domain so Zoho leads always show the real site URL.
+  const rawAppUrl = process.env.APP_URL ?? ''
+  const appUrl = rawAppUrl && !rawAppUrl.includes('vercel.app')
+    ? rawAppUrl
+    : 'https://www.bezambar.com'
   const pageUrl = input.pageSlug ? `${appUrl}/${input.pageSlug}` : undefined
 
   // 1. Durable audit copy FIRST. page_slug is now plain TEXT (no FK) — store the
