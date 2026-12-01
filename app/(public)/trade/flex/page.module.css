@@ -264,7 +264,7 @@
 }
 
 @media (max-width: 980px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 
 /* ── product card ───────────────────────────────────────────────────── */
 .card {
@@ -456,7 +456,7 @@
 
 /* Full-width tiles on tablet and mobile */
 @media (max-width: 980px) { .tileSpan2 { grid-column: span 3; } }
-@media (max-width: 560px) { .tileSpan2 { grid-column: span 2; } }
+@media (max-width: 560px) { .tileSpan2 { grid-column: span 1; } }
 
 /* Video tile (Tile A) */
 .videoTile {
