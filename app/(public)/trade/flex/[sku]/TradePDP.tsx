@@ -47,6 +47,20 @@ function buildMetals(product: Product): MetalOption[] {
     .filter(m => m.images.front || m.images.top || m.images.angled)
 }
 
+// Colored-stone products store the gem type in Zoho Stone_Color (e.g. "Ruby"),
+// following the existing C0825 sapphire records. Diamond products leave it null
+// or hold a colour grade (e.g. "G"), so anything not listed here stays "Diamonds".
+const GEM_PLURALS: Record<string, string> = {
+  'blue sapphire': 'Blue Sapphires',
+  'ruby':          'Rubies',
+  'emerald':       'Emeralds',
+  'black diamond': 'Black Diamonds',
+}
+
+function gemPlural(color: string | undefined): string | null {
+  return color ? GEM_PLURALS[color.trim().toLowerCase()] ?? null : null
+}
+
 function parseOrientation(sku: string): string | null {
   if (sku.endsWith('E')) return 'East–West'
   if (sku.endsWith('N')) return 'North–South'
@@ -66,10 +80,12 @@ export default function TradePDP({ product, related }: Props) {
 
   const defaultSlots = buildDefaultGallery(product)
   const metals = buildMetals(product)
+  const gem = gemPlural(specs.color)
+  const stoneLabel = gemStone ? `${gemStone} ${gem ?? 'Diamonds'}` : null
 
   // Subline segments
   const sublineParts: string[] = []
-  if (gemStone) sublineParts.push(`${gemStone} Diamonds`)
+  if (stoneLabel) sublineParts.push(stoneLabel)
   if (orientation) sublineParts.push(orientation)
   if (stoneWeightEach) sublineParts.push(`${stoneWeightEach.toFixed(2)} ct each`)
   const subline = sublineParts.join(' · ')
@@ -92,12 +108,13 @@ export default function TradePDP({ product, related }: Props) {
   if (stoneCount || gemStone) {
     const parts: string[] = []
     if (stoneCount) parts.push(String(stoneCount))
-    if (gemStone) parts.push(`${gemStone} Diamonds`)
+    if (stoneLabel) parts.push(stoneLabel)
     if (stoneWeightEach) parts.push(`${stoneWeightEach.toFixed(2)} ct each`)
     if (parts.length) specRows.push({ label: 'Stones', value: parts.join(' · ') })
   }
   if (specs.caratWeight) specRows.push({ label: 'Carat weight', value: `${specs.caratWeight} ct tw` })
-  if (specs.color)   specRows.push({ label: 'Color',   value: specs.color })
+  // Gem type is already in the Stones line; only show Color for a diamond grade.
+  if (specs.color && !gem) specRows.push({ label: 'Color', value: specs.color })
   if (specs.clarity) specRows.push({ label: 'Clarity', value: specs.clarity })
   specRows.push({ label: 'Origin', value: 'Made in Los Angeles' })
   specRows.push({ label: 'Reference', value: sku })
