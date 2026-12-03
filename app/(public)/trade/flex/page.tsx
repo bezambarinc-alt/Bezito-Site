@@ -22,6 +22,10 @@ const METAL_LABEL_TO_KEY: Record<string, string> = {
   'BLACK METAL': 'black_metal',
 }
 
+const METAL_DISPLAY_LABEL: Record<string, string> = {
+  'black_metal': 'Black Gold',
+}
+
 function deriveCut(sku: string): 'round' | 'emerald' | 'asscher' {
   const u = sku.toUpperCase()
   if (/5FLXEM/.test(u)) return 'emerald'
@@ -63,7 +67,7 @@ export default async function TradeFlexPage() {
         const imgs = mi[metalKey as keyof MetalImages]
         const front = imgs?.front
         if (!front) continue
-        metals.push({ key: metalKey, label: metalLabel, image: front, modelImage: imgs?.model })
+        metals.push({ key: metalKey, label: METAL_DISPLAY_LABEL[metalKey] ?? metalLabel, image: front, modelImage: imgs?.model })
       }
       if (metals.length === 0) {
         console.warn(`TradeFlexPage: skipping ${row.sku} — no valid metals resolved`)
