@@ -81,7 +81,7 @@ export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTi
     tileB: null,         // hide emerald model image on round filter
     tileC: {
       type: 'image',
-      url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/v1796266859/Jewelry%20Images/Bracelets/Rounds-Hero-Tile-B.png',
+      url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/v1796267386/Jewelry%20Images/Bracelets/Rounds-Hero-No-Words.png',
       alt: 'Extent Flex Bracelet rounds',
     },
   },
