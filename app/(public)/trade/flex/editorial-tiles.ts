@@ -60,7 +60,7 @@ const SHARED_TILE_B: EditorialTileConfig = {
 
 const SHARED_TILE_C: EditorialTileConfig = {
   type: 'image',
-  url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/Jewelry%20Images/Bracelets/Rounds-Hero.png',
+  url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/v1796262735/Jewelry%20Images/Bracelets/Rounds-Hero.png',
   alt: 'Extent Flex Bracelet rounds hero',
 }
 
