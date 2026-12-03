@@ -1,6 +1,7 @@
 'use client'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { captureAttribution } from '@/lib/attribution'
 
 // Fires GA4 page_view + FB PageView on every client-side navigation.
 // The initial page load is already tracked by gtag('config', ..., {send_page_view:true})
@@ -12,6 +13,8 @@ export default function GAListener() {
   const isFirst = useRef(true)
 
   useEffect(() => {
+    // Store utm_* for lead attribution (email campaigns → Zoho CRM Source_Campaign)
+    captureAttribution(window.location.search)
     if (isFirst.current) {
       isFirst.current = false
       return

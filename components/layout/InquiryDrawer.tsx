@@ -17,6 +17,7 @@ import {
   US_STATES,
 } from '@/lib/data/inquiry-constants'
 import { readProfile, saveProfile } from '@/lib/user-profile'
+import { getAttributionString } from '@/lib/attribution'
 import styles from './InquiryDrawer.module.css'
 
 const initialState: InquiryState = { status: 'idle' }
@@ -54,6 +55,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
 
   function formAction(formData: FormData) {
     startTransition(async () => {
+      formData.set('attribution', getAttributionString())
       const result = await submitInquiry(state, formData)
       if (result.status === 'success' && !firedRef.current) {
         firedRef.current = true

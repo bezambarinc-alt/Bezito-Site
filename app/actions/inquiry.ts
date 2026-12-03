@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { headers } from 'next/headers'
 import { INQUIRY_INTENTS, MESSAGE_REQUIRED_INTENTS, DATE_REQUIRED_INTENTS } from '@/lib/data/inquiry-constants'
 import { createLead } from '@/lib/leads'
+import { parseAttribution } from '@/lib/attribution'
 import { checkRateLimit, recordAttempt } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/client-ip'
 
@@ -26,6 +27,7 @@ const InquirySchema = z.object({
   sku: z.string().trim().max(60).optional().or(z.literal('')),
   pieceTitle: z.string().trim().max(200).optional().or(z.literal('')),
   pageSlug: z.string().trim().max(120).optional().or(z.literal('')),
+  attribution: z.string().max(600).optional().or(z.literal('')),
 }).superRefine((data, ctx) => {
   if (MESSAGE_REQUIRED_INTENTS.has(data.intent) && !data.message?.trim()) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['message'], message: 'Please describe what you have in mind' })
@@ -69,6 +71,7 @@ export async function submitInquiry(
     sku:           g('sku'),
     pieceTitle:    g('pieceTitle'),
     pageSlug:      g('pageSlug'),
+    attribution:   g('attribution'),
   }
 
   const parsed = InquirySchema.safeParse(raw)
@@ -87,7 +90,8 @@ export async function submitInquiry(
   // action and the /api/lead route can never diverge. A Zoho failure is recorded
   // (admin retry) and never surfaced to the visitor — the lead is safe in Neon.
   try {
-    await createLead(parsed.data)
+    const { attribution, ...lead } = parsed.data
+    await createLead({ ...lead, attribution: parseAttribution(attribution) })
   } catch {
     return { status: 'error', message: 'We could not record your inquiry. Please call the atelier.' }
   }

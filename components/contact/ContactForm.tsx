@@ -13,6 +13,7 @@ import {
   US_STATES,
 } from '@/lib/data/inquiry-constants'
 import { readProfile, saveProfile } from '@/lib/user-profile'
+import { getAttributionString } from '@/lib/attribution'
 import { trackLead } from '@/lib/analytics'
 import styles from './ContactForm.module.css'
 
@@ -38,6 +39,7 @@ export default function ContactForm() {
 
   function formAction(formData: FormData) {
     startTransition(async () => {
+      formData.set('attribution', getAttributionString())
       const result = await submitInquiry(state, formData)
       if (result.status === 'success' && !firedRef.current) {
         firedRef.current = true

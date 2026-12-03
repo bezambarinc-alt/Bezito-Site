@@ -2,6 +2,7 @@ import 'server-only'
 
 import { sql } from '@/lib/db'
 import { getZohoToken, invalidateZohoToken, parseZohoName } from '@/lib/zoho-auth'
+import type { Attribution } from '@/lib/attribution'
 
 /**
  * lib/leads.ts — SINGLE SOURCE OF TRUTH for lead creation.
@@ -24,6 +25,19 @@ import { getZohoToken, invalidateZohoToken, parseZohoName } from '@/lib/zoho-aut
 // Lead_Source must be a valid Zoho CRM picklist display_value.
 // Verify against Zoho CRM → Leads → Fields → Lead Source.
 const ZOHO_LEAD_SOURCE = 'Web Site'
+
+/** Campaign-attributed leads get an email Lead_Source (picklist values verified 2026-12-03). */
+function leadSourceFor(a?: Attribution | null): string {
+  if (a?.medium?.toLowerCase() === 'email') {
+    return a.campaign?.toLowerCase().startsWith('trade') ? 'Email - Trade' : 'Email - Retail'
+  }
+  return ZOHO_LEAD_SOURCE
+}
+
+function attributionLine(a?: Attribution | null): string | null {
+  if (!a) return null
+  return 'Campaign: ' + [a.source, a.medium, a.campaign, a.content].map(v => v ?? '-').join(' / ')
+}
 
 // Service intents → Zoho Desk tickets (post-sale requests, not sales prospects).
 const SERVICE_INTENTS = new Set<string>([
@@ -121,6 +135,8 @@ export interface LeadInput {
   state?: string | null
   /** Raw site path the form was submitted from. Stored verbatim (no FK). */
   pageSlug?: string | null
+  /** utm_* captured on landing (email campaigns etc). */
+  attribution?: Attribution | null
 }
 
 export interface LeadResult {
@@ -133,6 +149,7 @@ function buildStoredMessage(d: LeadInput): string | null {
   const locationParts = [d.city, d.state, d.country].filter(Boolean)
   return [
     d.pieceTitle           ? `Piece: ${d.pieceTitle}`                    : null,
+    attributionLine(d.attribution),
     d.preferredDate        ? `Preferred date: ${d.preferredDate}`        : null,
     d.phone                ? `Phone: ${d.phone}`                         : null,
     locationParts.length   ? `Location: ${locationParts.join(', ')}`     : null,
@@ -147,6 +164,7 @@ function buildCrmDescription(d: LeadInput, pageUrl?: string): string {
   const sourceLines = [
     pageUrl              ? `Page: ${pageUrl}`                         : null,
     d.intent             ? `Intent: ${d.intent}`                     : null,
+    attributionLine(d.attribution),
   ].filter(Boolean)
 
   const refLines = [
@@ -224,6 +242,7 @@ async function sendNotificationEmail(
     input.sku          ? `SKU: ${input.sku}`               : null,
     input.pieceTitle   ? `Piece: ${input.pieceTitle}`      : null,
     pageUrl            ? `Page: ${pageUrl}`                : null,
+    attributionLine(input.attribution),
     input.message      ? `\nMessage:\n${input.message}`    : null,
   ].filter(Boolean).join('\n')
 
@@ -336,7 +355,10 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
             ...nameFields,
             Email: input.email,
             Mobile: input.phone || undefined,
-            Lead_Source: ZOHO_LEAD_SOURCE,
+            Lead_Source: leadSourceFor(input.attribution),
+            Source_Campaign: input.attribution?.campaign
+              ? [input.attribution.campaign, input.attribution.content].filter(Boolean).join(' / ')
+              : undefined,
             Website: pageUrl,
             Inquiry_Intent: input.intent || undefined,
             City: input.city || undefined,
