@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import ContactForm from '@/components/contact/ContactForm'
+import ContactChannels from '@/components/contact/ContactChannels'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
@@ -19,9 +18,7 @@ export default function ContactPage() {
 
       {/* ── Masthead ── */}
       <header className={styles.masthead}>
-        <p className={styles.mastheadEyebrow}>Los Angeles Atelier</p>
-        <h1 className={styles.mastheadTitle}>Begin a Conversation</h1>
-        <hr className={styles.mastheadRule} />
+        <h1 className={styles.mastheadTitle}>Contact Us</h1>
         <p className={styles.mastheadLede}>
           Every inquiry is handled personally. Whether you are beginning a commission,
           inquiring about a piece from the collection, or arranging a private visit — we
@@ -29,52 +26,24 @@ export default function ContactPage() {
         </p>
       </header>
 
-      {/* ── Two-column layout ── */}
-      <div className={styles.layout}>
+      {/* ── Channels (all forms open in the inquiry drawer) ── */}
+      <section className={styles.channelsWrap} aria-label="Ways to reach us">
+        <ContactChannels />
+      </section>
 
-        {/* Form column */}
-        <section className={styles.formCol}>
-          <p className={styles.formHeading}>Send a Message</p>
-          <ContactForm />
-        </section>
-
-        {/* Sidebar */}
-        <aside className={styles.sidebar}>
-
-          <div className={styles.block}>
-            <span className={styles.blockLabel}>Telephone</span>
-            <p className={styles.blockValue}>
-              <a href="tel:2136299191">(213) 629-9191</a>
-            </p>
-            <p className={styles.blockMeta}>Mon – Fri, 10 am – 6 pm PT</p>
-          </div>
-
-          <div className={styles.block}>
-            <span className={styles.blockLabel}>Email</span>
-            <p className={styles.blockValue}>
-              <a href="mailto:bez@bezambar.com">bez@bezambar.com</a>
-            </p>
-          </div>
-
-          <hr className={styles.divider} />
-
-          <div className={styles.block}>
-            <span className={styles.blockLabel}>Atelier</span>
-            <p className={styles.blockValue}>
-              611 Wilshire Blvd<br />
-              Los Angeles, CA 90017
-            </p>
-            <p className={styles.blockMeta}>By appointment only</p>
-          </div>
-
-          <hr className={styles.divider} />
-
-          <p className={styles.sideNote}>
-            Every piece is made to specification. We invite you to visit our atelier to
-            experience the work in person and discuss your vision with Bez directly.
-          </p>
-        </aside>
-      </div>
+      {/* ── Hours & atelier ── */}
+      <section className={styles.hours}>
+        <h2 className={styles.hoursTitle}>Hours of Operation</h2>
+        <p className={styles.hoursLine}>Monday – Friday: 10:00 AM – 6:00 PM PT</p>
+        <p className={styles.hoursLine}>Atelier visits by appointment only</p>
+        <p className={styles.hoursAddress}>611 Wilshire Blvd, Los Angeles, CA 90017</p>
+        <p className={styles.hoursContact}>
+          Call us at <a href="tel:2136299191">(213) 629-9191</a>
+        </p>
+        <p className={styles.hoursContact}>
+          Email us at <a href="mailto:bez@bezambar.com">bez@bezambar.com</a>
+        </p>
+      </section>
 
       {/* ── Services strip ── */}
       <div className={styles.services}>
