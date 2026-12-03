@@ -149,7 +149,7 @@ function buildMetalImages(p: ZohoProduct): object | null {
   if (Object.values(pt).some(Boolean)) result.platinum = pt
   if (Object.values(rg).some(Boolean)) result.rose_gold = rg
   if (Object.values(yg).some(Boolean)) result.yellow_gold = yg
-  if (Object.values(bg).some(Boolean)) result.black_metal = bg
+  if (Object.values(bg).some(Boolean)) result.black_gold = bg
   return result
 }
 

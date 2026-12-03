@@ -15,17 +15,17 @@ const METAL_LABEL_TO_KEY: Record<string, string> = {
   'Platinum':    'platinum',
   'Rose Gold':   'rose_gold',
   'Yellow Gold': 'yellow_gold',
-  'Black Metal': 'black_metal',
-  'Black Gold':  'black_metal',
+  'Black Metal': 'black_gold',
+  'Black Gold':  'black_gold',
   'PLATINUM':    'platinum',
   'ROSE GOLD':   'rose_gold',
   'YELLOW GOLD': 'yellow_gold',
-  'BLACK METAL': 'black_metal',
-  'BLACK GOLD':  'black_metal',
+  'BLACK METAL': 'black_gold',
+  'BLACK GOLD':  'black_gold',
 }
 
 const METAL_DISPLAY_LABEL: Record<string, string> = {
-  'black_metal': 'Black Gold',
+  'black_gold': 'Black Gold',
 }
 
 function deriveCut(sku: string): 'round' | 'emerald' | 'asscher' {
