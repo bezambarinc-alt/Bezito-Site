@@ -78,12 +78,8 @@ export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTi
       type: 'video',
       url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXR-stretch.mp4',
     },
-    tileB: {
-      type: 'image',
-      url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/v1796266859/Jewelry%20Images/Bracelets/Rounds-Hero-Tile-B.png',
-      alt: 'Extent Flex Bracelet rounds',
-    },
-    tileC: SHARED_TILE_C, // Rounds-Hero at end
+    tileB: null,         // hide emerald model image on round filter
+    tileC: SHARED_TILE_C, // show Rounds-Hero
   },
   emerald: {
     tileA: {
