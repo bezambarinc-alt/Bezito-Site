@@ -22,6 +22,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/journal',               priority: 0.7, freq: 'weekly'  },
   { path: '/blog',                  priority: 0.7, freq: 'weekly'  },
   { path: '/contact',               priority: 0.7, freq: 'yearly'  },
+  { path: '/consultation',          priority: 0.7, freq: 'yearly'  },
   { path: '/diamond-education',     priority: 0.7, freq: 'monthly' },
   { path: '/jewelry/rings',         priority: 0.8, freq: 'weekly'  },
   { path: '/jewelry/bands',         priority: 0.75, freq: 'weekly' },

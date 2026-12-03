@@ -1,0 +1,175 @@
+/* Consultation page — Tiffany schedule-consultation structure, Bez Ambar voice */
+
+.page {
+  background: #ffffff;
+}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+
+.masthead {
+  padding: calc(64px + clamp(3rem, 7vw, 6rem)) clamp(1.25rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.title {
+  font-family: var(--ba-font-sans);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 200;
+  text-transform: uppercase;
+  color: var(--ba-ink);
+  line-height: 1.1;
+  margin: 0 0 1.5rem;
+}
+
+.lede {
+  font-family: var(--ba-font-editorial);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.75;
+  color: var(--ba-ink-soft);
+  max-width: 56ch;
+  margin: 0 auto 1.5rem;
+}
+
+.phone {
+  font-family: var(--ba-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ba-ink);
+  margin: 0;
+}
+.phone a { color: inherit; transition: color 0.2s; }
+.phone a:hover { color: var(--ba-gold); }
+
+/* ── Four options ─────────────────────────────────────────── */
+
+.optionsWrap {
+  max-width: var(--ba-maxw);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+  background: #f7f6f4;
+  border: 1px solid transparent;
+  color: var(--ba-ink);
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.2s;
+}
+.option:hover { border-color: rgba(0, 0, 0, 0.15); }
+.option:focus-visible { outline: 1px solid var(--ba-gold); outline-offset: 4px; }
+
+.optionTitle {
+  font-family: var(--ba-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.optionText {
+  font-family: var(--ba-font-editorial);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ba-ink-soft);
+  max-width: 38ch;
+}
+
+.optionCta {
+  margin-top: 0.5rem;
+  font-family: var(--ba-font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+.option:hover .optionCta { color: var(--ba-gold); }
+
+/* ── Explore ──────────────────────────────────────────────── */
+
+.explore {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  max-width: var(--ba-maxw);
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
+}
+
+.exploreTitle {
+  font-family: var(--ba-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ba-ink);
+  margin: 0 0 2.5rem;
+}
+
+.exploreGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.exploreCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 1.75rem 1.25rem;
+  border-top: 1px solid var(--ba-ink);
+  color: var(--ba-ink);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.exploreCard:hover { color: var(--ba-gold); }
+
+.exploreCardTitle {
+  font-family: var(--ba-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.exploreCardText {
+  font-family: var(--ba-font-editorial);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ba-ink-soft);
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .exploreGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .options { grid-template-columns: 1fr; }
+  .exploreGrid { grid-template-columns: 1fr; }
+}
