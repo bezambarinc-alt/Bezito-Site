@@ -60,11 +60,8 @@ const SHARED_TILE_B: EditorialTileConfig = {
 
 const SHARED_TILE_C: EditorialTileConfig = {
   type: 'image',
-  url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto,w_900/v1787210681/Jewelry%20Images/Bracelets/c0834-model.avif',
-  alt: '',
-  eyebrow: 'How it closes',
-  headline: 'It opens over the hand and returns to the wrist.',
-  bodyText: 'A spring spine runs under the stones, so the line stays unbroken all the way around.',
+  url: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/Jewelry%20Images/Bracelets/Rounds-Hero.png',
+  alt: 'Extent Flex Bracelet rounds hero',
 }
 
 export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTiles> = {
