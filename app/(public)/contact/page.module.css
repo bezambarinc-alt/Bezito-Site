@@ -79,7 +79,7 @@
   text-decoration: none;
   cursor: pointer;
   font: inherit;
-  transition: color 0.2s;
+  transition: color var(--ba-transition);
 }
 .channel:hover { color: var(--ba-gold); }
 .channel:focus-visible { outline: 1px solid var(--ba-gold); outline-offset: 4px; }
@@ -90,8 +90,8 @@
   font-family: var(--ba-font-sans);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
   text-align: center;
 }
 
@@ -101,16 +101,16 @@
   max-width: 760px;
   margin: 0 auto;
   padding: clamp(3rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ba-border);
   text-align: center;
 }
 
 .hoursTitle {
   font-family: var(--ba-font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--ba-type-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  text-transform: var(--ba-sans-transform);
+  letter-spacing: var(--ba-sans-letter-spacing);
   color: var(--ba-ink);
   margin: 0 0 1.5rem;
 }
@@ -130,7 +130,7 @@
 
 .hoursContact a {
   color: var(--ba-ink);
-  transition: color 0.2s;
+  transition: color var(--ba-transition);
 }
 .hoursContact a:hover { color: var(--ba-gold); }
 

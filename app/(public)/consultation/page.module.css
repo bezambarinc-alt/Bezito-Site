@@ -1,13 +1,13 @@
 /* Consultation page — Tiffany schedule-consultation structure, Bez Ambar voice */
 
 .page {
-  background: #ffffff;
+  background: var(--ba-white);
 }
 
 /* ── Masthead ─────────────────────────────────────────────── */
 
 .masthead {
-  padding: calc(64px + clamp(3rem, 7vw, 6rem)) clamp(1.25rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+  padding: calc(var(--ba-header-h) + clamp(3rem, 7vw, 6rem)) clamp(1.25rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
   max-width: 760px;
   margin: 0 auto;
   text-align: center;
@@ -15,9 +15,9 @@
 
 .title {
   font-family: var(--ba-font-sans);
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: var(--ba-type-display);
   font-weight: 200;
-  text-transform: uppercase;
+  text-transform: var(--ba-sans-transform);
   color: var(--ba-ink);
   line-height: 1.1;
   margin: 0 0 1.5rem;
@@ -36,12 +36,12 @@
   font-family: var(--ba-font-sans);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
   color: var(--ba-ink);
   margin: 0;
 }
-.phone a { color: inherit; transition: color 0.2s; }
+.phone a { color: inherit; transition: color var(--ba-transition); }
 .phone a:hover { color: var(--ba-gold); }
 
 /* ── Four options ─────────────────────────────────────────── */
@@ -67,23 +67,23 @@
   text-align: center;
   gap: 1rem;
   padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
-  background: #f7f6f4;
+  background: var(--ba-light-bg);
   border: 1px solid transparent;
   color: var(--ba-ink);
   text-decoration: none;
   cursor: pointer;
   font: inherit;
-  transition: border-color 0.2s;
+  transition: border-color var(--ba-transition);
 }
-.option:hover { border-color: rgba(0, 0, 0, 0.15); }
+.option:hover { border-color: var(--ba-border-warm); }
 .option:focus-visible { outline: 1px solid var(--ba-gold); outline-offset: 4px; }
 
 .optionTitle {
   font-family: var(--ba-font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--ba-type-label);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
 }
 
 .optionText {
@@ -99,8 +99,8 @@
   font-family: var(--ba-font-sans);
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
   border-bottom: 1px solid currentColor;
   padding-bottom: 2px;
 }
@@ -109,7 +109,7 @@
 /* ── Explore ──────────────────────────────────────────────── */
 
 .explore {
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ba-border);
   max-width: var(--ba-maxw);
   margin: 0 auto;
   padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
@@ -117,10 +117,10 @@
 
 .exploreTitle {
   font-family: var(--ba-font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--ba-type-label);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
   text-align: center;
   color: var(--ba-ink);
   margin: 0 0 2.5rem;
@@ -144,7 +144,7 @@
   border-top: 1px solid var(--ba-ink);
   color: var(--ba-ink);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color var(--ba-transition);
 }
 .exploreCard:hover { color: var(--ba-gold); }
 
@@ -152,8 +152,8 @@
   font-family: var(--ba-font-sans);
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ba-sans-letter-spacing);
+  text-transform: var(--ba-sans-transform);
 }
 
 .exploreCardText {
