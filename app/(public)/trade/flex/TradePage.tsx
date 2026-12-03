@@ -285,15 +285,15 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
                   {/* 2 cards → Tile A (cut-specific video) */}
                   {cards.slice(0, 2).map(renderCard)}
                   <VideoTile key={tiles.tileA.url} config={tiles.tileA} />
-                  {/* Next 8 cards → Tile B (model shot) */}
+                  {/* Next 8 cards → Tile B (hidden when null) */}
                   {cards.slice(2, 10).map(renderCard)}
-                  <ImageTile config={tiles.tileB} />
+                  {tiles.tileB && <ImageTile config={tiles.tileB} />}
                   {/* Next 8 cards */}
                   {cards.slice(10, 18).map(renderCard)}
                   {/* Remaining cards */}
                   {cards.slice(18).map(renderCard)}
-                  {/* End: Tile C (how it closes — always last) */}
-                  <EditorialTile config={tiles.tileC} />
+                  {/* End: Tile C (hidden when null) */}
+                  {tiles.tileC && <EditorialTile config={tiles.tileC} />}
                 </>
               )
             })()}

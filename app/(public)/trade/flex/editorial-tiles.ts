@@ -48,8 +48,8 @@ export interface EditorialTileConfig {
 
 export interface CutTiles {
   tileA: EditorialTileConfig
-  tileB: EditorialTileConfig
-  tileC: EditorialTileConfig
+  tileB: EditorialTileConfig | null  // null = hide this tile for this cut
+  tileC: EditorialTileConfig | null  // null = hide this tile for this cut
 }
 
 const SHARED_TILE_B: EditorialTileConfig = {
@@ -78,17 +78,16 @@ export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTi
       type: 'video',
       url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXR-stretch.mp4',
     },
-    // Swapped: round image comes first (tileB slot), emerald model at end (tileC slot)
-    tileB: SHARED_TILE_C,
-    tileC: SHARED_TILE_B,
+    tileB: null,         // hide emerald model image on round filter
+    tileC: SHARED_TILE_C, // show Rounds-Hero
   },
   emerald: {
     tileA: {
       type: 'video',
       url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXEM-stretch.mp4',
     },
-    tileB: SHARED_TILE_B,
-    tileC: SHARED_TILE_C,
+    tileB: SHARED_TILE_B, // show emerald model image
+    tileC: null,         // hide Rounds-Hero on emerald filter
   },
   asscher: {
     tileA: {
