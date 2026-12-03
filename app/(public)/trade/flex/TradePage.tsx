@@ -301,6 +301,14 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
         </div>
       </main>
 
+      {/* Bottom hero image */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto/Jewelry%20Images/Bracelets/Rounds-Hero.png"
+        alt="Extent Flex Bracelet"
+        className={s.bottomHero}
+      />
+
     </>
   )
 }

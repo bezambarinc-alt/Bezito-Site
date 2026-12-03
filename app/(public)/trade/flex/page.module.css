@@ -81,6 +81,13 @@
   .heroCap { padding-block: 80px 28px; }
 }
 
+/* ── bottom hero image ──────────────────────────────────────────────── */
+.bottomHero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ── hero CTA button — pill, transparent white outline on dark ──────── */
 .heroBtn {
   display: inline-block;
