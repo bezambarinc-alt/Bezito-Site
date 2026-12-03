@@ -1,14 +1,17 @@
 'use client'
 
 import { useDrawers } from '@/components/layout/DrawerContext'
+import { useInquiryDeepLink } from './useInquiryDeepLink'
 import styles from '@/app/(public)/consultation/page.module.css'
 
 /**
  * Four ways to speak with Bez. Visit + Virtual open the InquiryDrawer pre-set;
  * Chat opens Zoho SalesIQ (falls back to the drawer); Call dials the atelier.
+ * URL deep links (?inquiry= / ?piece=) handled by useInquiryDeepLink.
  */
 export default function ConsultationOptions() {
   const { openInquiryDrawer } = useDrawers()
+  useInquiryDeepLink()
 
   function openChat() {
     const zsiq = (window as Window & { $zoho?: { salesiq?: { floatwindow?: { visible: (s: string) => void } } } }).$zoho?.salesiq?.floatwindow
