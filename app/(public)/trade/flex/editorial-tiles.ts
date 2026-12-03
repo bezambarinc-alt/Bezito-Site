@@ -78,8 +78,9 @@ export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTi
       type: 'video',
       url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXR-stretch.mp4',
     },
-    tileB: SHARED_TILE_B,
-    tileC: SHARED_TILE_C,
+    // Swapped: round image comes first (tileB slot), emerald model at end (tileC slot)
+    tileB: SHARED_TILE_C,
+    tileC: SHARED_TILE_B,
   },
   emerald: {
     tileA: {
