@@ -53,6 +53,7 @@ const FIELDS = [
   'Platinum_Front_URL', 'Platinum_Top_URL', 'Platinum_Angled_URL', 'Platinum_Video_URL', 'Platinum_Closeup_URL', 'Platinum_Model_URL', 'Platinum_CA_URL',
   'Rose_Gold_Front_URL', 'Rose_Gold_Top_URL', 'Rose_Gold_Angled_URL', 'Rose_Gold_Video_URL', 'Rose_Gold_Closeup_URL', 'Rose_Gold_Model_URL', 'Rose_Gold_CA_URL',
   'Yellow_Gold_Front_URL', 'Yellow_Gold_Top_URL', 'Yellow_Gold_Angled_URL', 'Yellow_Gold_Video_URL', 'Yellow_Gold_Closeup_URL', 'Yellow_Gold_Model_URL', 'Yellow_Gold_CA_URL',
+  'Black_Gold_Front_URL',
   'Available_Metals',
   'Product_Type', 'Stone_Count', 'Stone_Weight_Each',
 ].join(',')
@@ -127,6 +128,7 @@ interface ZohoProduct {
   Platinum_CA_URL?: string
   Rose_Gold_CA_URL?: string
   Yellow_Gold_CA_URL?: string
+  Black_Gold_Front_URL?: string
   Available_Metals?: string[] | string | null
   Product_Type?: string
   Stone_Count?: number | string | null
@@ -137,12 +139,14 @@ function buildMetalImages(p: ZohoProduct): object | null {
   const pt = { front: str(p.Platinum_Front_URL), model: str(p.Platinum_Model_URL), top: str(p.Platinum_Top_URL), angled: str(p.Platinum_Angled_URL), video: str(p.Platinum_Video_URL), closeup: str(p.Platinum_Closeup_URL), closeup_angled: str(p.Platinum_CA_URL) }
   const rg = { front: str(p.Rose_Gold_Front_URL), model: str(p.Rose_Gold_Model_URL), top: str(p.Rose_Gold_Top_URL), angled: str(p.Rose_Gold_Angled_URL), video: str(p.Rose_Gold_Video_URL), closeup: str(p.Rose_Gold_Closeup_URL), closeup_angled: str(p.Rose_Gold_CA_URL) }
   const yg = { front: str(p.Yellow_Gold_Front_URL), model: str(p.Yellow_Gold_Model_URL), top: str(p.Yellow_Gold_Top_URL), angled: str(p.Yellow_Gold_Angled_URL), video: str(p.Yellow_Gold_Video_URL), closeup: str(p.Yellow_Gold_Closeup_URL), closeup_angled: str(p.Yellow_Gold_CA_URL) }
-  const hasAny = [pt, rg, yg].some(m => Object.values(m).some(Boolean))
+  const bg = { front: str(p.Black_Gold_Front_URL) }
+  const hasAny = [pt, rg, yg, bg].some(m => Object.values(m).some(Boolean))
   if (!hasAny) return null
   const result: Record<string, object> = {}
   if (Object.values(pt).some(Boolean)) result.platinum = pt
   if (Object.values(rg).some(Boolean)) result.rose_gold = rg
   if (Object.values(yg).some(Boolean)) result.yellow_gold = yg
+  if (Object.values(bg).some(Boolean)) result.black_metal = bg
   return result
 }
 
