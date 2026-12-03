@@ -10,13 +10,21 @@ import styles from '@/app/(public)/contact/page.module.css'
  * existing drawers — the inquiry form lives in InquiryDrawer only.
  *
  * Deep link: /contact?inquiry=<intent> opens the InquiryDrawer pre-set to that
- * intent (used by email campaigns). Unknown values are ignored.
+ * intent (used by email campaigns). Unknown values open a blank drawer.
+ * /contact?piece=<SKU> (archive PDP CTA) opens it as an archive-piece inquiry.
  */
 export default function ContactChannels() {
   const { openInquiryDrawer } = useDrawers()
 
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get('inquiry')
+    const params = new URLSearchParams(window.location.search)
+    // Archive PDP "Inquire About This Piece" links here as /contact?piece=<SKU>
+    const piece = params.get('piece')?.trim().slice(0, 60)
+    if (piece) {
+      openInquiryDrawer({ intent: 'A Piece from the Archive', sku: piece })
+      return
+    }
+    const raw = params.get('inquiry')
     if (!raw) return
     const intent = INQUIRY_INTENTS.find((i) => i.toLowerCase() === raw.trim().toLowerCase())
     openInquiryDrawer(intent ? { intent } : {})
