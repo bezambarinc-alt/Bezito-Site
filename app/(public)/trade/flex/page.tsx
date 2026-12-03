@@ -15,9 +15,11 @@ const METAL_LABEL_TO_KEY: Record<string, string> = {
   'Platinum':    'platinum',
   'Rose Gold':   'rose_gold',
   'Yellow Gold': 'yellow_gold',
+  'Black Metal': 'black_metal',
   'PLATINUM':    'platinum',
   'ROSE GOLD':   'rose_gold',
   'YELLOW GOLD': 'yellow_gold',
+  'BLACK METAL': 'black_metal',
 }
 
 function deriveCut(sku: string): 'round' | 'emerald' | 'asscher' {
