@@ -367,6 +367,12 @@ export async function GET(req: NextRequest) {
       revalidatePath(`/collection/${col}`)
     }
 
+    // Bust ISR cache for the trade Flex listing and individual trade PDPs.
+    revalidatePath('/trade/flex')
+    for (const { slug: pSlug } of syncedPages) {
+      if (pSlug) revalidatePath(`/trade/flex/${pSlug}`)
+    }
+
     return NextResponse.json({ ok: true, listed: products.length, upserted, deleted, errors: errors.slice(0, 5) })
   } catch (e) {
     return NextResponse.json(
