@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import ContactChannels from '@/components/contact/ContactChannels'
 import styles from './page.module.css'
 
@@ -16,19 +17,30 @@ export default function ContactPage() {
   return (
     <main className={styles.page}>
 
-      {/* ── Masthead ── */}
-      <header className={styles.masthead}>
-        <h1 className={styles.mastheadTitle}>Contact Us</h1>
-        <p className={styles.mastheadLede}>
-          Every inquiry is handled personally. Whether you are beginning a commission,
-          inquiring about a piece from the collection, or arranging a private visit — we
-          welcome your message.
-        </p>
-      </header>
-
-      {/* ── Channels (all forms open in the inquiry drawer) ── */}
-      <section className={styles.channelsWrap} aria-label="Ways to reach us">
-        <ContactChannels />
+      {/* ── Split: title + channel list | image (Tiffany contact layout) ── */}
+      <section className={styles.split}>
+        <div className={styles.splitText}>
+          <h1 className={styles.mastheadTitle}>Contact Us</h1>
+          <p className={styles.mastheadLede}>
+            Every inquiry is handled personally. Whether you are beginning a commission,
+            inquiring about a piece from the collection, or arranging a private visit — we
+            welcome your message.
+          </p>
+          <div className={styles.channelsWrap}>
+            <ContactChannels />
+          </div>
+        </div>
+        <div className={styles.splitMedia}>
+          <Image
+            src="https://res.cloudinary.com/dlg2mou53/image/upload/v1796420785/site/contact/contact-hero.jpg"
+            alt="Pear-shaped Ceylon sapphire ring with diamonds in platinum"
+            width={1200}
+            height={1500}
+            sizes="(max-width: 900px) 100vw, 40vw"
+            className={styles.splitImage}
+            priority
+          />
+        </div>
       </section>
 
       {/* ── Hours & atelier ── */}
