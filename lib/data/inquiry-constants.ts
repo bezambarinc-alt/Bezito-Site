@@ -3,7 +3,7 @@
  *
  * These strings are the canonical intent values used everywhere in the
  * inquiry pipeline. They were previously hand-duplicated across four files
- * (the Zod schema, ConciergeDrawer, InquiryDrawer, ContactForm), which drifted
+ * (the Zod schema, ConciergeDrawer, InquiryDrawer, the old ContactForm), which drifted
  * into a submission-breaking bug (lowercase concierge/select values vs Title
  * Case Zod enum). Import from here so they can never diverge again.
  *

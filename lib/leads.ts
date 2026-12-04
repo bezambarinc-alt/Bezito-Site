@@ -7,7 +7,7 @@ import type { Attribution } from '@/lib/attribution'
 /**
  * lib/leads.ts — SINGLE SOURCE OF TRUTH for lead creation.
  *
- * Both the ContactForm/InquiryDrawer server action (app/actions/inquiry.ts) and
+ * The InquiryDrawer server action (app/actions/inquiry.ts) and
  * the REST route used by ArchiveModal + Newsletter (app/api/lead/route.ts)
  * funnel through createLead(). Previously each reimplemented the INSERT, the
  * Zoho routing, and the crm_status bookkeeping — ~150 duplicated lines that
