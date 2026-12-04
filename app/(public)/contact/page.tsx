@@ -32,10 +32,10 @@ export default function ContactPage() {
         </div>
         <div className={styles.splitMedia}>
           <Image
-            src="https://res.cloudinary.com/dlg2mou53/image/upload/v1796420785/site/contact/contact-hero.jpg"
-            alt="Pear-shaped Ceylon sapphire ring with diamonds in platinum"
-            width={1200}
-            height={1500}
+            src="https://res.cloudinary.com/dlg2mou53/image/upload/v1796421311/site/contact/contact-hero.jpg"
+            alt="A Bez Ambar ring presented in the signature Bez Ambar box"
+            width={915}
+            height={1144}
             sizes="(max-width: 900px) 100vw, 40vw"
             className={styles.splitImage}
             priority
