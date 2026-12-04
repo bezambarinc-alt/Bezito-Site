@@ -5,6 +5,9 @@ import { useDrawers } from './DrawerContext'
 import type { InquiryIntent } from '@/lib/data/inquiry-constants'
 import styles from './ConciergeDrawer.module.css'
 
+// Live chat (Zoho SalesIQ) is not installed on the site yet — row hidden until it is (Bez, 2026-12-04).
+const SHOW_ATELIER_CHAT = false
+
 export default function ConciergeDrawer() {
   const { active, close, openInquiryDrawer } = useDrawers()
   const open = active === 'concierge'
@@ -52,7 +55,8 @@ export default function ConciergeDrawer() {
 
           <ul className={styles.list} role="list">
 
-            {/* Atelier Chat */}
+            {/* Atelier Chat — hidden until SalesIQ is installed */}
+            {SHOW_ATELIER_CHAT && (
             <li>
               <button className={styles.row} onClick={openChat}>
                 <span className={styles.rowIcon} aria-hidden>
@@ -64,6 +68,7 @@ export default function ConciergeDrawer() {
                 <span className={styles.rowChevron} aria-hidden>›</span>
               </button>
             </li>
+            )}
 
             {/* Call Us */}
             <li>
