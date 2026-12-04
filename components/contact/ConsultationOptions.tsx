@@ -5,19 +5,14 @@ import { useInquiryDeepLink } from './useInquiryDeepLink'
 import styles from '@/app/(public)/consultation/page.module.css'
 
 /**
- * Four ways to speak with Bez. Visit + Virtual open the InquiryDrawer pre-set;
- * Chat opens Zoho SalesIQ (falls back to the drawer); Call dials the atelier.
+ * Ways to speak with Bez. Visit + Virtual open the InquiryDrawer pre-set;
+ * Call dials the atelier.
  * URL deep links (?inquiry= / ?piece=) handled by useInquiryDeepLink.
  */
 export default function ConsultationOptions() {
   const { openInquiryDrawer } = useDrawers()
   useInquiryDeepLink()
 
-  function openChat() {
-    const zsiq = (window as Window & { $zoho?: { salesiq?: { floatwindow?: { visible: (s: string) => void } } } }).$zoho?.salesiq?.floatwindow
-    if (zsiq) zsiq.visible('show')
-    else openInquiryDrawer({})
-  }
 
   return (
     <div className={styles.options}>
@@ -45,13 +40,14 @@ export default function ConsultationOptions() {
         <span className={styles.optionCta}>Call Now</span>
       </a>
 
-      <button type="button" className={styles.option} onClick={openChat}>
-        <span className={styles.optionTitle}>Atelier Chat</span>
+      <button type="button" className={styles.option} onClick={() => openInquiryDrawer({ intent: 'Commission a Piece' })}>
+        <span className={styles.optionTitle}>Commission a Piece</span>
         <span className={styles.optionText}>
-          A quick question about a piece, a size, or a stone. Answered by the atelier.
+          Begin with a stone, a sketch, or only an idea. Bez designs it with you, from the first drawing to the finished piece.
         </span>
-        <span className={styles.optionCta}>Start a Chat</span>
+        <span className={styles.optionCta}>Begin a Commission</span>
       </button>
+
     </div>
   )
 }

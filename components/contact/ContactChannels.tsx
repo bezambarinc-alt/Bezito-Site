@@ -20,27 +20,10 @@ export default function ContactChannels() {
     openInquiryDrawer(intent ? { intent } : {})
   }
 
-  // Open Zoho SalesIQ chat if loaded; otherwise fall back to the inquiry drawer
-  function openChat() {
-    const zsiq = (window as Window & { $zoho?: { salesiq?: { floatwindow?: { visible: (s: string) => void } } } }).$zoho?.salesiq?.floatwindow
-    if (zsiq) zsiq.visible('show')
-    else inquiry()
-  }
 
   return (
     <ul className={styles.list} role="list">
 
-      <li>
-        <button type="button" className={styles.row} onClick={openChat}>
-          <span className={styles.rowIcon} aria-hidden>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-              <path d="M15 2H3a1 1 0 00-1 1v9a1 1 0 001 1h3.5l2.5 2.5 2.5-2.5H15a1 1 0 001-1V3a1 1 0 00-1-1z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className={styles.rowLabel}>Atelier Chat</span>
-          <span className={styles.rowChevron} aria-hidden>›</span>
-        </button>
-      </li>
 
       <li>
         <a href="tel:2136299191" className={styles.row}>
