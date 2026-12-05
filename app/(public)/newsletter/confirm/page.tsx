@@ -22,7 +22,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     const t = String(formData.get('token') ?? '')
     const result = await confirmEmailConsent(t)
     const { redirect } = await import('next/navigation')
-    redirect(`/signup/confirm?done=${result}`)
+    redirect(`/newsletter/confirm?done=${result}`)
   }
 
   const message =

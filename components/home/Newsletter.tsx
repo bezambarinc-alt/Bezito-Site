@@ -80,7 +80,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
           </form>
           <p className={styles.disclosure}>
             By joining, you agree to receive marketing emails from Bez Ambar. Unsubscribe anytime.
-            See our <a href="/privacy-policy">Privacy Policy</a>. Prefer texts? <a href="/signup/texts">Sign up for texts</a>.
+            See our <a href="/privacy-policy">Privacy Policy</a>. Prefer texts? <a href="/texts">Sign up for texts</a>.
           </p>
           </>
         )}

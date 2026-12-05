@@ -73,6 +73,9 @@ export const REDIRECTS: Redirect[] = [
     // above came from GSC, not the export), so an enumerated list would miss any
     // clipping we can't see. `/pdf_lv` is not a route on the new site, so there is
     // nothing for the pattern to shadow. Destination approved by Kevin 2026-09-29.
+    // Text sign-up moved to evergreen /texts; email confirm to /newsletter/confirm (2026-12-04)
+    { source: '/signup/texts', destination: '/texts', permanent: true },
+    { source: '/signup/confirm', destination: '/newsletter/confirm', permanent: true },
     { source: '/pdf_lv/:path*', destination: '/about-bez-ambar', permanent: true },
     { source: '/pdf_lv_category/:path*', destination: '/about-bez-ambar', permanent: true },
 

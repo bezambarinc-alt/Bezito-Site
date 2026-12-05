@@ -5,6 +5,8 @@ import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: 'Sign Up for Texts',
+  robots: { index: false, follow: true },
+  alternates: { canonical: '/texts' },
   description: 'Sign up for texts from Bez Ambar — be the first to know about new pieces, new cuts, and private appointments from the Los Angeles atelier.',
 }
 

@@ -287,7 +287,7 @@ export async function createSignup(input: {
         await confirmEmailConsent(confirmToken)
         confirmSent = false
       } else {
-        const url = `${input.appUrl}/signup/confirm?token=${confirmToken}`
+        const url = `${input.appUrl}/newsletter/confirm?token=${confirmToken}`
         confirmSent = await sendConfirmEmail(token, person.id, { email: input.email, name: input.name }, url)
       }
     }
