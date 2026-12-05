@@ -1,19 +1,28 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { track } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from './ConsentFields'
 import styles from './SignupForm.module.css'
 
 /**
- * /signup form — TEXT sign-up (visitors arrive from email campaigns, so email
- * opt-in isn't offered here). Name, email (needed to match the CRM record and
- * required by Zoho's API), US mobile + unchecked SMS consent box (required to submit).
+ * /signup form — TEXT sign-up. Visitors arrive from Zoho email campaigns whose
+ * link carries ?e=$[EMAIL]$; the root layout stashes it in sessionStorage
+ * (ba_subscriber_email) and strips it from the URL before analytics load.
+ * Known subscriber → only mobile + SMS consent. Unknown visitor → email field
+ * too (needed to match the CRM record; Zoho's API requires an email).
  */
 export default function SignupForm() {
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [known, setKnown] = useState(false)
+  useEffect(() => {
+    try {
+      const e = sessionStorage.getItem('ba_subscriber_email')
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of client-only storage
+      if (e) { setEmail(e); setKnown(true) }
+    } catch { /* storage blocked */ }
+  }, [])
   const [phone, setPhone] = useState('')
   const [smsConsent, setSmsConsent] = useState(false)
   const [company, setCompany] = useState('') // honeypot
@@ -29,7 +38,7 @@ export default function SignupForm() {
       const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, emailConsent: false, smsConsent, company, source: 'signup_page', pagePath: '/signup', attribution: getAttributionString() }),
+        body: JSON.stringify({ email, phone, emailConsent: false, smsConsent, company, source: 'signup_page', pagePath: '/signup', attribution: getAttributionString() }),
       })
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string; confirmSent?: boolean }
       if (!res.ok) { setErr({ field: j.field, msg: j.error ?? 'Something went wrong. Please try again.' }); setStatus('error'); return }
@@ -52,15 +61,13 @@ export default function SignupForm() {
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       <input type="text" name="company" value={company} onChange={e => setCompany(e.target.value)} className={styles.hp} tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label className={styles.field}>
-        <span className={styles.srOnly}>First and last name</span>
-        <input className={styles.input} placeholder="First and Last Name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
-      </label>
+      {!known && (
       <label className={styles.field}>
         <span className={styles.srOnly}>Email address</span>
         <input className={`${styles.input}${err?.field === 'email' ? ` ${styles.inputErr}` : ''}`} type="email" placeholder="Email Address" required
           value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" aria-invalid={err?.field === 'email'} />
       </label>
+      )}
       <label className={styles.field}>
         <span className={styles.srOnly}>Mobile number (US)</span>
         <input className={`${styles.input}${err?.field === 'phone' ? ` ${styles.inputErr}` : ''}`} type="tel" placeholder="Mobile Number (US)" required

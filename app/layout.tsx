@@ -64,6 +64,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           function gtag(){dataLayer.push(arguments);}
           gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
         `}</Script>
+        {/* Email-campaign text signup links carry ?e=<subscriber email> (Zoho merge tag).
+            Stash it and strip it from the URL BEFORE any analytics (GA4, Meta, Clarity,
+            PageSense) can record the address in a page URL. */}
+        <Script id="strip-pii-params" strategy="beforeInteractive">{`
+          try{var u=new URL(location.href);var e=u.searchParams.get('e');
+          if(e!==null){if(/@/.test(e))sessionStorage.setItem('ba_subscriber_email',e.trim().replace(/ /g,'+').toLowerCase());
+          u.searchParams.delete('e');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(_){}
+        `}</Script>
         <Script id="clarity-stub" strategy="beforeInteractive">{`
           window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
         `}</Script>
