@@ -3,6 +3,8 @@ import 'server-only'
 import { sql } from '@/lib/db'
 import { getZohoToken, invalidateZohoToken, parseZohoName } from '@/lib/zoho-auth'
 import type { Attribution } from '@/lib/attribution'
+import { crmConsentFields, recordConsents, subscribeConsumer, type ConsentMeta } from '@/lib/marketing'
+import { EMAIL_CONSENT_TEXT } from '@/lib/consent'
 
 /**
  * lib/leads.ts — SINGLE SOURCE OF TRUTH for lead creation.
@@ -55,8 +57,11 @@ const SERVICE_INTENTS = new Set<string>([
 const ZOHO_DESK_DEPT_ID = '1432890000000006907'
 
 // Newsletter signups subscribe to Campaigns AND create a warm CRM Lead.
+// Old newsletter list (3zc7a460…) was deleted in Zoho; newsletter now = Consumers - All.
+// New signups go through /api/signup (double opt-in, lib/marketing.ts); this legacy
+// path only serves any old client still posting intent 'newsletter' to /api/lead.
 const ZOHO_CAMPAIGNS_NEWSLETTER_LISTKEY =
-  '3zc7a4603e5b59b69537a9ed38ee7112ccbedb1f079c4f5b4db8ae03c2a22107c8'
+  '3zad42e1bc4247c19e021d35764e9498aeb4a8b92dd70bfe800b2845bb2bdf4a4d'
 
 // Cached at module scope — discovered once per cold start, never expires.
 let _deskOrgId: string | null = null
@@ -121,6 +126,7 @@ async function subscribeToNewsletter(token: string, email: string, name?: string
       listkey: ZOHO_CAMPAIGNS_NEWSLETTER_LISTKEY,
       contactinfo: JSON.stringify(contactInfo),
       resfmt: 'JSON',
+      topic_id: '1694590000000049009',
     }),
   })
 }
@@ -143,6 +149,9 @@ export interface LeadInput {
   pageSlug?: string | null
   /** utm_* captured on landing (email campaigns etc). */
   attribution?: Attribution | null
+  /** Optional marketing consent ticked on the form (single opt-in). */
+  consent?: { email?: boolean; sms?: boolean; phoneE164?: string | null } | null
+  consentMeta?: ConsentMeta | null
 }
 
 export interface LeadResult {
@@ -301,6 +310,19 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   )
   const leadId = lead.id
 
+  // 1b. Proof-of-consent rows (inquiry forms = single opt-in).
+  const wantsEmail = !!input.consent?.email
+  const wantsSms = !!input.consent?.sms && !!input.consent?.phoneE164
+  if ((wantsEmail || wantsSms) && input.consentMeta) {
+    try {
+      await recordConsents(
+        { email: input.email, name: input.name, phoneE164: input.consent?.phoneE164 },
+        { email: wantsEmail ? { doubleOptIn: false, text: EMAIL_CONSENT_TEXT } : undefined, sms: wantsSms },
+        input.consentMeta,
+      )
+    } catch { /* never block the inquiry on the audit row */ }
+  }
+
   // 2. Best-effort Zoho push.
   let crmStatus: LeadResult['crmStatus'] = 'pending'
   try {
@@ -371,6 +393,9 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
             State: input.state || undefined,
             Country: input.country || undefined,
             Description: buildCrmDescription(input, pageUrl),
+            ...(input.consentMeta
+              ? crmConsentFields({ email: wantsEmail, sms: wantsSms, phoneE164: input.consent?.phoneE164 }, input.consentMeta)
+              : {}),
           }],
         }),
       })
@@ -389,6 +414,10 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
       } else if (crm.ok && rec?.status === 'success' && rec?.code === 'SUCCESS' && crmId) {
         crmStatus = 'synced'
         await sql(`UPDATE leads SET crm_status='synced', crm_id=$1 WHERE id=$2`, [crmId, leadId])
+        if (wantsEmail) {
+          const cs = await subscribeConsumer(token, input.email, input.name)
+          await sql(`UPDATE marketing_consents SET crm_status='synced', campaigns_status=$1 WHERE id = (SELECT max(id) FROM marketing_consents WHERE lower(email)=lower($2) AND channel='email')`, [cs, input.email]).catch(() => {})
+        }
       } else {
         crmStatus = 'failed'
       }

@@ -1,10 +1,18 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { track } from '@/lib/analytics'
+import { getAttributionString } from '@/lib/attribution'
 import styles from './Newsletter.module.css'
 
+/**
+ * Footer newsletter ("Word from the Atelier"). Email-only, double opt-in:
+ * /api/signup records the request and emails a confirm link; the subscriber is
+ * added to Zoho Campaigns "Consumers - All" only after confirming.
+ */
 export default function Newsletter({ slim = false }: { slim?: boolean }) {
+  const pathname = usePathname() ?? '/'
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
@@ -14,18 +22,30 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
     if (!email) return
     setStatus('loading')
     try {
-      const res = await fetch('/api/lead', {
+      const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, intent: 'newsletter', page_slug: 'home' }),
+        body: JSON.stringify({
+          email,
+          emailConsent: true,
+          smsConsent: false,
+          source: 'footer_newsletter',
+          pagePath: pathname,
+          attribution: getAttributionString(),
+        }),
       })
-      if (!res.ok) throw new Error('Request failed')
+      if (!res.ok) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string }
+        throw new Error(j.error || 'Request failed')
+      }
       setStatus('success')
-      track('sign_up', { method: 'newsletter', page_slug: 'home' },
+      track('sign_up', { method: 'newsletter', page_slug: pathname.slice(1) || 'home' },
         { fb: ['CompleteRegistration'], clarity: 'newsletter_signup' })
-    } catch {
+    } catch (err) {
       setStatus('error')
-      setErrorMsg("Something went wrong. Try again or email us directly.")
+      setErrorMsg((err as Error).message && (err as Error).message !== 'Request failed'
+        ? (err as Error).message
+        : 'Something went wrong. Try again or email us directly.')
     }
   }
 
@@ -39,7 +59,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
         </p>
 
         {status === 'success' ? (
-          <p className={styles.successMsg}>You&apos;re on the list. We&apos;ll be in touch.</p>
+          <p className={styles.successMsg}>Almost there — please check your inbox to confirm your subscription.</p>
         ) : (
           <>
           <form className={styles.form} onSubmit={handleSubmit}>
@@ -51,13 +71,17 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
               onChange={e => setEmail(e.target.value)}
               required
               disabled={status === 'loading'}
+              aria-label="Your email"
             />
             <button className={styles.btn} type="submit" disabled={status === 'loading'}>
               {status === 'loading' ? '…' : 'Join'}
             </button>
             {status === 'error' && <p className={styles.errorMsg}>{errorMsg}</p>}
           </form>
-          <p className={styles.disclosure}>By joining, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <p className={styles.disclosure}>
+            By joining, you agree to receive marketing emails from Bez Ambar. Unsubscribe anytime.
+            See our <a href="/privacy-policy">Privacy Policy</a>. Prefer texts? <a href="/signup">Sign up here</a>.
+          </p>
           </>
         )}
       </div>

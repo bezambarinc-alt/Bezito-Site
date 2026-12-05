@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     'Bez Ambar Inc. data use and security policy. How we collect, use, and protect your personal information.',
 }
 
-const UPDATED = '2026-09-08'
+const UPDATED = '2026-12-04'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -49,6 +49,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>Consultation requests:</strong> scheduling information and design preferences you share with us</li>
             <li><strong>Special occasions:</strong> birthdays, anniversaries, or other meaningful dates you share so we can provide relevant service and offer timely reminders for special pieces</li>
             <li><strong>Communications:</strong> emails and messages you send us</li>
+            <li><strong>Marketing sign-ups:</strong> your email address and, if you opt in to text messages, your mobile number — together with a record of your consent (date and time, the page you signed up on, your IP address, and the exact wording you agreed to)</li>
           </ul>
           <p>We also collect information automatically when you visit our site:</p>
           <ul>
@@ -77,18 +78,51 @@ export default function PrivacyPolicyPage() {
           <h2>4. Sharing Your Information</h2>
           <p>We will not sell your personal information to any third parties. We may share your information with:</p>
           <ul>
-            <li><strong>Service providers:</strong> email delivery, analytics, and payment processing — only as necessary to provide our services. All third parties who work on our behalf agree to safeguard your information and not use it to contact you independently.</li>
+            <li><strong>Service providers:</strong> email and text-message delivery, customer relationship management, analytics, and payment processing — only as necessary to provide our services. All third parties who work on our behalf agree to safeguard your information and not use it to contact you independently.</li>
             <li><strong>Business transfers:</strong> in the event Bez Ambar Inc. is acquired or merges with another company, your information may transfer as part of that transaction. We will provide prominent notice on the Site if this occurs.</li>
             <li><strong>Legal requirements:</strong> if required by law, court order, subpoena, or to protect our rights. We will attempt to provide notice to you in such an event.</li>
           </ul>
+          <p>
+            <strong>Mobile information is never shared.</strong> We do not sell, rent or share mobile phone numbers or SMS opt-in data and consent with third parties or affiliates for their marketing or promotional purposes.
+            Text-messaging originator opt-in data and consent are excluded from all of the information-sharing categories described in this policy.
+          </p>
+        </section>
+
+        <section className={styles.section} id="email-marketing">
+          <h2>5. Email Marketing</h2>
+          <p>
+            If you check the email box on one of our forms or sign up for our newsletter, we will send you emails about our collections, events and offers.
+            Newsletter sign-ups receive a confirmation email first; you are only added once you confirm.
+            Every marketing email includes an unsubscribe link, and we honor unsubscribe requests promptly and in any case within 10 business days.
+            Transactional and service emails about your inquiries or orders may continue. We do not sell your email address.
+          </p>
+        </section>
+
+        <section className={styles.section} id="text-messaging">
+          <h2>6. Text Messaging (SMS)</h2>
+          <p>
+            If you opt in, Bez Ambar will send recurring marketing text messages — such as new collections, private appointments, events and offers — to the mobile number you provide.
+            Message frequency varies (up to 4 messages per month). Message and data rates may apply. Consent is not a condition of any purchase.
+          </p>
+          <p>
+            You can opt out at any time by replying STOP, QUIT, END, REVOKE, OPT OUT, CANCEL or UNSUBSCRIBE; you will receive one confirmation and no further marketing texts.
+            Reply HELP, email <a href="mailto:service@bezambar.com">service@bezambar.com</a> or call <a href="tel:2136299191">(213) 629-9191</a> for help.
+            Carriers are not liable for delayed or undelivered messages.
+          </p>
+          <p>
+            We do not sell, rent or share mobile phone numbers or SMS opt-in data and consent with third parties or affiliates for their marketing or promotional purposes.
+            We use service providers (such as our messaging platform) only to deliver messages on our behalf.
+            We keep a record of your consent (date, time, source page and the wording you agreed to) to document compliance.
+          </p>
         </section>
 
         <section className={styles.section}>
-          <h2>5. Cookies and Tracking</h2>
+          <h2>7. Cookies and Tracking</h2>
           <p>
-            We use cookies and similar technologies for analytics and to improve site performance.
-            We run first-party analytics only — page views, session counts, and referral sources are logged to our own systems and are not shared with advertising networks or data brokers.
-            We do not use Google Analytics or third-party advertising pixels.
+            We use cookies and similar technologies to understand how our site is used and to improve it.
+            We use Google Analytics, Microsoft Clarity and Zoho PageSense for site analytics, and the Meta (Facebook) pixel to measure and reach audiences for our own advertising.
+            We also log page views, session counts and referral sources to our own systems.
+            We do not sell your personal information. Advertising storage in Google&rsquo;s consent mode is off by default.
           </p>
           <p>
             A <code>ba_sid</code> session cookie (30-minute window) is set to count unique visits and correlate page views within a session. No personal information is stored in this cookie.
@@ -97,7 +131,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className={styles.section}>
-          <h2>6. Your Rights (California / CCPA)</h2>
+          <h2>8. Your Rights (California / CCPA)</h2>
           <p>If you are a California resident, you have the right to:</p>
           <ul>
             <li>Know what personal information we collect and how we use it</li>
@@ -110,18 +144,22 @@ export default function PrivacyPolicyPage() {
             <a href="mailto:bez@bezambar.com?subject=Privacy%20Request">bez@bezambar.com</a> with the subject line &ldquo;Privacy Request,&rdquo;
             or visit our <a href="/legal/ccpa-opt-out">CCPA Opt-Out page</a>.
           </p>
-        </section>
-
-        <section className={styles.section}>
-          <h2>7. Data Retention</h2>
           <p>
-            We retain your information for as long as necessary to fulfill the purposes described in this policy, or as required by law.
-            Inquiry and contact data is typically retained for 3 years unless you request deletion.
+            California residents may also request information about disclosures of personal information to third parties for their direct-marketing purposes (Cal. Civ. Code &sect; 1798.83) by contacting us at the address above.
           </p>
         </section>
 
         <section className={styles.section}>
-          <h2>8. Security</h2>
+          <h2>9. Data Retention</h2>
+          <p>
+            We retain your information for as long as necessary to fulfill the purposes described in this policy, or as required by law.
+            Inquiry and contact data is typically retained for 3 years unless you request deletion.
+            Marketing consent records (email and text) are kept for as long as you remain subscribed plus up to five years, to document consent and comply with legal obligations, and are then deleted or de-identified.
+          </p>
+        </section>
+
+        <section className={styles.section}>
+          <h2>10. Security</h2>
           <p>
             We handle your personal information with appropriate standards of information security.
             Our policies and procedures are designed to ensure the physical and electronic security of your personally identifiable information —
@@ -131,7 +169,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className={styles.section}>
-          <h2>9. Changes to This Policy</h2>
+          <h2>11. Changes to This Policy</h2>
           <p>
             We may update this policy from time to time. The &ldquo;Last updated&rdquo; date at the top of this page reflects when changes were last made.
             Continued use of our site after updates constitutes acceptance of the revised policy.
@@ -139,7 +177,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className={styles.section}>
-          <h2>10. Contact Us</h2>
+          <h2>12. Contact Us</h2>
           <p>
             For any privacy questions or to exercise your rights:<br />
             Bez Ambar Inc.<br />

@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { INQUIRY_INTENTS, MESSAGE_REQUIRED_INTENTS, DATE_REQUIRED_INTENTS } from '@/lib/data/inquiry-constants'
 import { createLead } from '@/lib/leads'
 import { parseAttribution } from '@/lib/attribution'
+import { toUSE164 } from '@/lib/consent'
 import { checkRateLimit, recordAttempt } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/client-ip'
 
@@ -28,6 +29,8 @@ const InquirySchema = z.object({
   pieceTitle: z.string().trim().max(200).optional().or(z.literal('')),
   pageSlug: z.string().trim().max(120).optional().or(z.literal('')),
   attribution: z.string().max(600).optional().or(z.literal('')),
+  emailConsent: z.string().optional(),
+  smsConsent: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (MESSAGE_REQUIRED_INTENTS.has(data.intent) && !data.message?.trim()) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['message'], message: 'Please describe what you have in mind' })
@@ -72,6 +75,8 @@ export async function submitInquiry(
     pieceTitle:    g('pieceTitle'),
     pageSlug:      g('pageSlug'),
     attribution:   g('attribution'),
+    emailConsent:  g('emailConsent'),
+    smsConsent:    g('smsConsent'),
   }
 
   const parsed = InquirySchema.safeParse(raw)
@@ -84,14 +89,32 @@ export async function submitInquiry(
     return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors }
   }
 
+  if (parsed.data.smsConsent === 'on' && !toUSE164(parsed.data.phone)) {
+    return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors: { phone: 'Enter a US mobile number to receive texts' } }
+  }
+
   await recordAttempt(ip, true)
 
   // Durable save + best-effort Zoho sync all live in lib/leads.ts so the server
   // action and the /api/lead route can never diverge. A Zoho failure is recorded
   // (admin retry) and never surfaced to the visitor — the lead is safe in Neon.
   try {
-    const { attribution, ...lead } = parsed.data
-    await createLead({ ...lead, attribution: parseAttribution(attribution) })
+    const { attribution, emailConsent, smsConsent, ...lead } = parsed.data
+    const hdrs = await headers()
+    const phoneE164 = toUSE164(lead.phone)
+    const appUrl = 'https://www.bezambar.com'
+    await createLead({
+      ...lead,
+      attribution: parseAttribution(attribution),
+      consent: { email: emailConsent === 'on', sms: smsConsent === 'on' && !!phoneE164, phoneE164 },
+      consentMeta: {
+        source: 'inquiry_drawer',
+        pageUrl: lead.pageSlug ? `${appUrl}/${lead.pageSlug}` : appUrl,
+        ip,
+        userAgent: hdrs.get('user-agent'),
+        attribution: parseAttribution(attribution),
+      },
+    })
   } catch {
     return { status: 'error', message: 'We could not record your inquiry. Please call the atelier.' }
   }

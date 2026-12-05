@@ -1,0 +1,40 @@
+.form { display: flex; flex-direction: column; gap: 1.1rem; text-align: left; }
+.field { display: block; }
+.input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--ba-ink);
+  background: transparent;
+  padding: 0.65rem 0;
+  font-family: var(--ba-font-sans);
+  font-size: 0.9375rem;
+  color: var(--ba-ink);
+  outline: none;
+  border-radius: 0;
+}
+.input::placeholder { color: var(--ba-ink-muted); }
+.input:focus { border-bottom-color: var(--ba-gold); }
+.inputErr { border-bottom-color: var(--ba-error); }
+.consent { margin-top: 0.5rem; }
+.err { color: var(--ba-error); font-size: 0.8125rem; margin: 0; }
+.submit {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: var(--ba-ink);
+  color: var(--ba-white);
+  border: 1px solid var(--ba-ink);
+  font-family: var(--ba-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--ba-transition);
+}
+.submit:hover { background: var(--ba-ink-hover); }
+.submit:disabled { opacity: 0.6; cursor: default; }
+.fine { font-family: var(--ba-font-sans); font-size: 0.6875rem; color: var(--ba-ink-muted); text-align: center; margin: 0; }
+.fine a { color: inherit; text-decoration: underline; }
+.success { font-family: var(--ba-font-editorial); font-size: 1rem; line-height: 1.7; color: var(--ba-ink); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

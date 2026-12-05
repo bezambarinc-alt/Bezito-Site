@@ -18,6 +18,7 @@ import {
 } from '@/lib/data/inquiry-constants'
 import { readProfile, saveProfile } from '@/lib/user-profile'
 import { getAttributionString } from '@/lib/attribution'
+import ConsentFields from '@/components/consent/ConsentFields'
 import styles from './InquiryDrawer.module.css'
 
 const initialState: InquiryState = { status: 'idle' }
@@ -45,6 +46,10 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
   const [nameVal,  setNameVal]  = useState(() => readProfile().name)
   const [emailVal, setEmailVal] = useState(() => readProfile().email)
   const [phoneVal, setPhoneVal] = useState(() => readProfile().phone)
+
+  // Optional marketing consent — both unchecked by default, never required
+  const [emailConsent, setEmailConsent] = useState(false)
+  const [smsConsent,   setSmsConsent]   = useState(false)
 
   // Location fields — Authorized Retailers only
   const [countryVal, setCountryVal] = useState('United States')
@@ -264,6 +269,14 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
               {state.fieldErrors?.preferredDate && <em className={styles.err}>{state.fieldErrors.preferredDate}</em>}
             </label>
           )}
+
+          <ConsentFields
+            email={emailConsent}
+            sms={smsConsent}
+            onEmail={setEmailConsent}
+            onSms={setSmsConsent}
+            phone={phoneVal}
+          />
 
           <p className={styles.privacy}>Your enquiry is private and handled directly by Bez&rsquo;s team.</p>
 
