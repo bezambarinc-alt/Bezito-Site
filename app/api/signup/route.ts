@@ -19,7 +19,7 @@ function isAllowedOrigin(origin: string | null): boolean {
 const SOURCES: ConsentSource[] = ['footer_newsletter', 'signup_page']
 
 /**
- * POST /api/signup — newsletter (footer) + /signup page.
+ * POST /api/signup — newsletter (footer) + /signup/texts page.
  * Body: { name?, email, phone?, emailConsent, smsConsent, source, pagePath, attribution? }
  * Email consent is double opt-in (confirm link); SMS consent recorded immediately.
  */

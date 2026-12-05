@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { confirmEmailConsent } from '@/lib/marketing'
-import styles from '../page.module.css'
+import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: 'Confirm Your Subscription',
@@ -28,7 +28,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const message =
     done === 'confirmed' ? 'Thank you. You are on the list — word from the atelier will follow.'
     : done === 'already' ? 'You have already confirmed. Thank you.'
-    : done === 'invalid' ? 'This link has expired or is not valid. Please sign up again.'
+    : done === 'invalid' ? 'This link has expired or is not valid. You can sign up again from the newsletter form at the bottom of any page.'
     : null
 
   return (
@@ -39,8 +39,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
           <>
             <h1 className={styles.heading}>{done === 'invalid' ? 'Link Expired' : 'Subscription Confirmed'}</h1>
             <p className={styles.sub}>{message}</p>
-            <Link href={done === 'invalid' ? '/signup' : '/'} className={styles.submit}>
-              {done === 'invalid' ? 'Sign Up Again' : 'Return to Bez Ambar'}
+            <Link href="/" className={styles.submit}>
+              Return to Bez Ambar
             </Link>
           </>
         ) : (

@@ -1,0 +1,85 @@
+/* /signup — Tiffany "sign up for texts" layout: image left, form right */
+
+.page { background: var(--ba-white); }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100dvh - var(--ba-header-h));
+  margin-top: var(--ba-header-h);
+}
+
+.media { position: relative; background: var(--ba-light-bg); overflow: hidden; }
+.image { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--ba-gutter);
+}
+.panelInner { width: 100%; max-width: 420px; text-align: center; }
+
+.wordmark {
+  font-family: var(--ba-font-sans);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.3em;
+  color: var(--ba-ink);
+  margin: 0 0 1.75rem;
+}
+
+.heading {
+  font-family: var(--ba-font-sans);
+  font-size: var(--ba-type-heading);
+  font-weight: 200;
+  text-transform: var(--ba-sans-transform);
+  letter-spacing: var(--ba-sans-letter-spacing);
+  color: var(--ba-ink);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+}
+
+.sub {
+  font-family: var(--ba-font-editorial);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ba-ink-soft);
+  margin: 0 auto 2rem;
+  max-width: 36ch;
+}
+
+/* confirm page */
+.confirmPage {
+  min-height: calc(100dvh - var(--ba-header-h));
+  margin-top: var(--ba-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 8vw, 6rem) var(--ba-gutter);
+  background: var(--ba-white);
+}
+.confirmInner { max-width: 460px; text-align: center; }
+
+.submit {
+  display: inline-block;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: var(--ba-ink);
+  color: var(--ba-white);
+  border: 1px solid var(--ba-ink);
+  font-family: var(--ba-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--ba-transition);
+}
+.submit:hover { background: var(--ba-ink-hover); }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .media { aspect-ratio: 4 / 3; }
+}
