@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { track } from '@/lib/analytics'
+import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from './ConsentFields'
 import styles from './SignupForm.module.css'
@@ -40,8 +40,7 @@ export default function NewsletterForm() {
       if (!res.ok) { setErr({ field: j.field, msg: j.error ?? 'Something went wrong. Please try again.' }); setStatus('error'); return }
       setConfirmSent(!!j.confirmSent)
       setStatus('done')
-      track('sign_up', { method: emailConsent && smsConsent ? 'email_sms' : smsConsent ? 'sms' : 'email', page_slug: 'newsletter' },
-        { fb: ['CompleteRegistration'], clarity: 'newsletter_page' })
+      trackSignup({ method: emailConsent && smsConsent ? 'email_sms' : smsConsent ? 'sms' : 'email', form: 'newsletter_page', page_slug: 'newsletter' })
     } catch {
       setErr({ msg: 'Something went wrong. Please try again.' }); setStatus('error')
     }

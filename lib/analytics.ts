@@ -22,6 +22,19 @@ export function track(gaEvent: string, params: Params = {}, opts: TrackOpts = {}
   if (opts.clarity) w.clarity?.('event', opts.clarity)
 }
 
+/**
+ * Marketing opt-in event (GA4 recommended `sign_up`). One call per successful
+ * sign-up. method = which channel(s) they opted into; form = which form.
+ * Mark `sign_up` as a GA4 key event; register `method` + `form` as custom dims.
+ */
+export function trackSignup(params: {
+  method: 'email' | 'sms' | 'email_sms'
+  form: 'footer' | 'newsletter_page' | 'texts_page' | 'inquiry_drawer'
+  page_slug?: string | null
+}) {
+  track('sign_up', params, { fb: ['CompleteRegistration', { content_name: params.method }], clarity: `signup_${params.method}` })
+}
+
 /** Unified lead event — covers every inquiry/contact form success. */
 export function trackLead(params: {
   method: 'inquiry_drawer' | 'archive_modal' | 'newsletter' | 'contact_page'

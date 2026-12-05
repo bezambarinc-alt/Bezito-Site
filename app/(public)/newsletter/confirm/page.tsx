@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { confirmEmailConsent } from '@/lib/marketing'
+import ConfirmedEvent from '@/components/consent/ConfirmedEvent'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         <p className={styles.wordmark}>BEZ AMBAR</p>
         {message ? (
           <>
+            {done === 'confirmed' && <ConfirmedEvent />}
             <h1 className={styles.heading}>{done === 'invalid' ? 'Link Expired' : 'Subscription Confirmed'}</h1>
             <p className={styles.sub}>{message}</p>
             <Link href="/" className={styles.submit}>

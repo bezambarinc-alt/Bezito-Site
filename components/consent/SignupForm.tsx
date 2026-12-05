@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { track } from '@/lib/analytics'
+import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from './ConsentFields'
 import styles from './SignupForm.module.css'
@@ -43,8 +43,7 @@ export default function SignupForm() {
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string; confirmSent?: boolean }
       if (!res.ok) { setErr({ field: j.field, msg: j.error ?? 'Something went wrong. Please try again.' }); setStatus('error'); return }
       setStatus('done')
-      track('sign_up', { method: 'sms', page_slug: 'signup' },
-        { fb: ['CompleteRegistration'], clarity: 'signup_page' })
+      trackSignup({ method: 'sms', form: 'texts_page', page_slug: 'l/texts' })
     } catch {
       setErr({ msg: 'Something went wrong. Please try again.' }); setStatus('error')
     }

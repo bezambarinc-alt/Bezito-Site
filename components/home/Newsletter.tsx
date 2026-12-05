@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { track } from '@/lib/analytics'
+import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import styles from './Newsletter.module.css'
 
@@ -40,8 +40,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
         throw new Error(j.error || 'Request failed')
       }
       setStatus('success')
-      track('sign_up', { method: 'newsletter', page_slug: pathname.slice(1) || 'home' },
-        { fb: ['CompleteRegistration'], clarity: 'newsletter_signup' })
+      trackSignup({ method: 'email', form: 'footer', page_slug: pathname.slice(1) || 'home' })
     } catch (err) {
       setStatus('error')
       setErrorMsg((err as Error).message && (err as Error).message !== 'Request failed'

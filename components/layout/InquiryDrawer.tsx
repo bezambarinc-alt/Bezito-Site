@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname } from 'next/navigation'
 import { useDrawers } from './DrawerContext'
 import { submitInquiry, type InquiryState } from '@/app/actions/inquiry'
-import { track, trackLead } from '@/lib/analytics'
+import { track, trackLead, trackSignup } from '@/lib/analytics'
 import {
   INQUIRY_INTENTS,
   INTENT_HEADINGS,
@@ -71,6 +71,10 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
           sku: prefill.sku,
           page_slug: pathname.slice(1),
         })
+        const smsOk = smsConsent && phoneVal.replace(/\D/g, '').length >= 10
+        if (emailConsent || smsOk) {
+          trackSignup({ method: emailConsent && smsOk ? 'email_sms' : smsOk ? 'sms' : 'email', form: 'inquiry_drawer', page_slug: pathname.slice(1) })
+        }
       }
       setState(result)
       if (result.status === 'error') {
