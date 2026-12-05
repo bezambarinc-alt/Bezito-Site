@@ -115,7 +115,6 @@ export const REDIRECTS: Redirect[] = [
     { source: '/product/b9792', destination: '/jewelry/rings/camlia-ring', permanent: true },
     { source: '/product-category/:cat', destination: '/', permanent: true },
     { source: '/product-category/:cat/:subcat', destination: '/', permanent: true },
-    { source: '/consultation', destination: '/contact', permanent: true }, // 2026-12-05: page retired; ?inquiry= passes through to the contact drawers
     { source: '/contact-2', destination: '/contact', permanent: true },
     { source: '/contact-2/', destination: '/contact', permanent: true },
     { source: '/home', destination: '/', permanent: true },
