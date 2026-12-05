@@ -7,7 +7,7 @@ import ConsentFields from './ConsentFields'
 import styles from './SignupForm.module.css'
 
 /**
- * /texts form — TEXT sign-up. Visitors arrive from Zoho email campaigns whose
+ * /l/texts form — one-off TEXT sign-up for email-campaign recipients. Visitors arrive from Zoho email campaigns whose
  * link carries ?e=$[EMAIL]$; the root layout stashes it in sessionStorage
  * (ba_subscriber_email) and strips it from the URL before analytics load.
  * Known subscriber → only mobile + SMS consent. Unknown visitor → email field
@@ -38,7 +38,7 @@ export default function SignupForm() {
       const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, phone, emailConsent: false, smsConsent, company, source: 'signup_page', pagePath: '/texts', attribution: getAttributionString() }),
+        body: JSON.stringify({ email, phone, emailConsent: false, smsConsent, company, source: 'signup_page', pagePath: '/l/texts', attribution: getAttributionString() }),
       })
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string; confirmSent?: boolean }
       if (!res.ok) { setErr({ field: j.field, msg: j.error ?? 'Something went wrong. Please try again.' }); setStatus('error'); return }

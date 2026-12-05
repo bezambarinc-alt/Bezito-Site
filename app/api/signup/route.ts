@@ -16,10 +16,10 @@ function isAllowedOrigin(origin: string | null): boolean {
   )
 }
 
-const SOURCES: ConsentSource[] = ['footer_newsletter', 'signup_page']
+const SOURCES: ConsentSource[] = ['footer_newsletter', 'signup_page', 'newsletter_page']
 
 /**
- * POST /api/signup — newsletter (footer) + /texts page.
+ * POST /api/signup — footer newsletter, /newsletter page, /l/texts page.
  * Body: { name?, email, phone?, emailConsent, smsConsent, source, pagePath, attribution? }
  * Email consent is double opt-in (confirm link); SMS consent recorded immediately.
  */
@@ -39,27 +39,38 @@ export async function POST(req: NextRequest) {
   if (!b) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   if (b.company) return NextResponse.json({ ok: true, confirmSent: false }) // honeypot
 
+  const source: ConsentSource = SOURCES.includes(b.source as ConsentSource) ? (b.source as ConsentSource) : 'signup_page'
   const email = (b.email ?? '').trim().toLowerCase()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 180) {
-    return NextResponse.json({ error: 'Please enter a valid email address.', field: 'email' }, { status: 400 })
-  }
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 180
   const emailConsent = b.emailConsent === true
   const smsConsent = b.smsConsent === true
+  const phoneE164 = toUSE164(b.phone)
+  const name = b.name?.trim().slice(0, 120) || ''
+
+  // /newsletter: name required; email and/or phone. Other forms: email required.
+  if (source === 'newsletter_page') {
+    if (!name) return NextResponse.json({ error: 'Please enter your name.', field: 'name' }, { status: 400 })
+    if (!email && !b.phone) return NextResponse.json({ error: 'Please enter your email, mobile number, or both.', field: 'email' }, { status: 400 })
+  }
+  if ((email || source !== 'newsletter_page') && !emailValid) {
+    return NextResponse.json({ error: 'Please enter a valid email address.', field: 'email' }, { status: 400 })
+  }
   if (!emailConsent && !smsConsent) {
     return NextResponse.json({ error: 'Please choose email, text, or both.', field: 'consent' }, { status: 400 })
   }
-  const phoneE164 = toUSE164(b.phone)
+  if (emailConsent && !emailValid) {
+    return NextResponse.json({ error: 'Please enter your email address to receive emails.', field: 'email' }, { status: 400 })
+  }
   if (smsConsent && !phoneE164) {
     return NextResponse.json({ error: 'Please enter a valid US mobile number to receive texts.', field: 'phone' }, { status: 400 })
   }
-  const source: ConsentSource = SOURCES.includes(b.source as ConsentSource) ? (b.source as ConsentSource) : 'signup_page'
   const appUrl = 'https://www.bezambar.com'
   const pagePath = (b.pagePath ?? '').replace(/[^\w\-/.?=&%]/g, '').slice(0, 200)
 
   try {
     const { confirmSent } = await createSignup({
-      name: b.name?.trim().slice(0, 120) || null,
-      email,
+      name: name || null,
+      email: emailValid ? email : null,
       phoneE164: smsConsent ? phoneE164 : null,
       email_consent: emailConsent,
       sms_consent: smsConsent,

@@ -15,6 +15,8 @@ interface Props {
   theme?: 'light' | 'dark'
   /** Text-only mode (signup page): hide the email box and the 'optional' legend. */
   smsOnly?: boolean
+  /** Sign-up pages: at least one box is required, so drop the '(optional)' hint. */
+  requiredChoice?: boolean
 }
 
 /**
@@ -22,14 +24,14 @@ interface Props {
  * SMS box appears once a phone number is entered; full TCPA/CTIA disclosure
  * is shown directly under it (never hidden). Wording lives in lib/consent.ts.
  */
-export default function ConsentFields({ email, sms, onEmail, onSms, phone, alwaysShowSms, smsError, theme = 'light', smsOnly }: Props) {
+export default function ConsentFields({ email, sms, onEmail, onSms, phone, alwaysShowSms, smsError, theme = 'light', smsOnly, requiredChoice }: Props) {
   const showSms = alwaysShowSms || phone.replace(/\D/g, '').length >= 7
   const phoneOk = !!toUSE164(phone)
   return (
     <fieldset className={`${styles.group} ${theme === 'dark' ? styles.dark : ''}`}>
       {!smsOnly && (
         <>
-          <legend className={styles.legend}>Stay in touch <span className={styles.optional}>(optional)</span></legend>
+          <legend className={styles.legend}>{requiredChoice ? 'Choose how to hear from us' : <>Stay in touch <span className={styles.optional}>(optional)</span></>}</legend>
           <label className={styles.row}>
             <input type="checkbox" name="emailConsent" checked={email} onChange={e => onEmail(e.target.checked)} className={styles.box} />
             <span className={styles.label}>{EMAIL_CONSENT_LABEL}</span>

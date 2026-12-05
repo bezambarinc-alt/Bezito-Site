@@ -437,7 +437,7 @@ ON CONFLICT (key) DO NOTHING;
 CREATE TABLE IF NOT EXISTS marketing_consents (
   id             BIGSERIAL    PRIMARY KEY,
   channel        TEXT         NOT NULL CHECK (channel IN ('email', 'sms')),
-  email          TEXT         NOT NULL,
+  email          TEXT,                         -- NULL for phone-only sms sign-ups (026)
   phone          TEXT,                         -- E.164 (+1…) for sms rows
   name           TEXT,
   consent_text   TEXT         NOT NULL,        -- exact wording shown
@@ -455,3 +455,4 @@ CREATE TABLE IF NOT EXISTS marketing_consents (
   created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS marketing_consents_email_idx ON marketing_consents (lower(email));
+CREATE INDEX IF NOT EXISTS marketing_consents_phone_idx ON marketing_consents (phone);

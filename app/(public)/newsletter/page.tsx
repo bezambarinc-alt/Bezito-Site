@@ -1,16 +1,15 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import SignupForm from '@/components/consent/SignupForm'
+import NewsletterForm from '@/components/consent/NewsletterForm'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
-  title: 'Sign Up for Texts',
-  robots: { index: false, follow: true },
-  alternates: { canonical: '/texts' },
-  description: 'Sign up for texts from Bez Ambar — be the first to know about new pieces, new cuts, and private appointments from the Los Angeles atelier.',
+  title: 'Newsletter',
+  description: 'Word from the Bez Ambar atelier — new pieces, new cuts, and private appointments, by email or text.',
+  alternates: { canonical: '/newsletter' },
 }
 
-export default function SignupPage() {
+export default function NewsletterPage() {
   return (
     <main className={styles.page}>
       <section className={styles.split}>
@@ -28,9 +27,9 @@ export default function SignupPage() {
         <div className={styles.panel}>
           <div className={styles.panelInner}>
             <p className={styles.wordmark}>BEZ AMBAR</p>
-            <h1 className={styles.heading}>Sign up for texts.</h1>
-            <p className={styles.sub}>Be the first to know about new pieces, new cuts, and private appointments from the atelier.</p>
-            <SignupForm />
+            <h1 className={styles.heading}>Word from the atelier.</h1>
+            <p className={styles.sub}>New pieces, new cuts, and private appointments — by email, by text, or both.</p>
+            <NewsletterForm />
           </div>
         </div>
       </section>

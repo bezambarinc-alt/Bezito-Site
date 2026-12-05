@@ -32,7 +32,7 @@ export const MARKETING_TOPIC_ID = '1694590000000049009'
 // Only verified from-address for CRM send_mail (memory: extent-email-campaign 2026-11-24).
 const CRM_FROM = { user_name: 'Bez Ambar', email: 'bezambar@bezambar.com' }
 
-export type ConsentSource = 'inquiry_drawer' | 'footer_newsletter' | 'signup_page' | 'backfill'
+export type ConsentSource = 'inquiry_drawer' | 'footer_newsletter' | 'signup_page' | 'newsletter_page' | 'backfill'
 
 export interface ConsentMeta {
   source: ConsentSource
@@ -74,13 +74,13 @@ export function crmConsentFields(
 
 /** Append proof-of-consent rows. Returns the email confirm token when one was issued. */
 export async function recordConsents(
-  person: { email: string; name?: string | null; phoneE164?: string | null },
+  person: { email?: string | null; name?: string | null; phoneE164?: string | null },
   grants: { email?: { doubleOptIn: boolean; text: string }; sms?: boolean },
   meta: ConsentMeta,
 ): Promise<string | null> {
   let token: string | null = null
   const attribution = meta.attribution ? JSON.stringify(meta.attribution) : null
-  if (grants.email) {
+  if (grants.email && person.email) {
     token = grants.email.doubleOptIn ? randomBytes(24).toString('base64url') : null
     await sql(
       `INSERT INTO marketing_consents
@@ -117,10 +117,12 @@ async function zoho(token: string, url: string, init?: RequestInit) {
   return { status: r.status, json: json as Record<string, unknown> | null }
 }
 
-/** Find an existing CRM person by email — Contacts first (customers), then Leads. */
-export async function findCrmPerson(token: string, email: string): Promise<{ module: 'Leads' | 'Contacts'; id: string } | null> {
+/** Find an existing CRM person by email (or phone when no email) — Contacts first (customers), then Leads. */
+export async function findCrmPerson(token: string, email?: string | null, phoneE164?: string | null): Promise<{ module: 'Leads' | 'Contacts'; id: string } | null> {
+  const q = email ? `email=${encodeURIComponent(email)}` : phoneE164 ? `phone=${encodeURIComponent(phoneE164)}` : null
+  if (!q) return null
   for (const mod of ['Contacts', 'Leads'] as const) {
-    const { status, json } = await zoho(token, `https://www.zohoapis.com/crm/v3/${mod}/search?email=${encodeURIComponent(email)}&fields=id`)
+    const { status, json } = await zoho(token, `https://www.zohoapis.com/crm/v3/${mod}/search?${q}&fields=id`)
     const id = status === 200 ? (json?.data as Array<{ id?: string }> | undefined)?.[0]?.id : undefined
     if (id) return { module: mod, id: String(id) }
   }
@@ -130,11 +132,11 @@ export async function findCrmPerson(token: string, email: string): Promise<{ mod
 /** Update an existing CRM record, or create a Newsletter Signup lead. */
 export async function upsertCrmConsent(
   token: string,
-  person: { email: string; name?: string | null },
+  person: { email?: string | null; name?: string | null; phoneE164?: string | null },
   fields: Record<string, unknown>,
   meta: ConsentMeta,
 ): Promise<{ module: 'Leads' | 'Contacts'; id: string; created: boolean } | null> {
-  const found = await findCrmPerson(token, person.email)
+  const found = await findCrmPerson(token, person.email, person.phoneE164)
   if (found) {
     if (Object.keys(fields).length) {
       const { json } = await zoho(token, `https://www.zohoapis.com/crm/v3/${found.module}/${found.id}`, {
@@ -148,8 +150,8 @@ export async function upsertCrmConsent(
   const { json } = await zoho(token, 'https://www.zohoapis.com/crm/v3/Leads', {
     method: 'POST',
     body: JSON.stringify({ data: [{
-      ...parseZohoName(person.name, person.email),
-      Email: person.email,
+      ...parseZohoName(person.name, person.email || person.phoneE164 || 'Subscriber'),
+      Email: person.email || undefined,
       Lead_Source: 'Newsletter Signup',
       Lead_Status: 'Marketing Only',
       Website: meta.pageUrl ?? undefined,
@@ -249,7 +251,7 @@ export async function confirmEmailConsent(confirmToken: string): Promise<'confir
  */
 export async function createSignup(input: {
   name?: string | null
-  email: string
+  email?: string | null
   phoneE164?: string | null
   email_consent: boolean
   sms_consent: boolean
@@ -259,17 +261,19 @@ export async function createSignup(input: {
   const { meta } = input
   const emailText = meta.source === 'footer_newsletter' ? NEWSLETTER_CONSENT_TEXT : EMAIL_CONSENT_TEXT
   const sms = input.sms_consent && !!input.phoneE164
+  const wantsEmail = input.email_consent && !!input.email
+  const auditEmail = input.email || input.phoneE164 || ''
 
   // Durable audit row in leads (keeps the existing admin/leads view complete).
   await sql(
     `INSERT INTO leads(page_slug, intent, name, email, message, crm_status) VALUES ($1,'newsletter',$2,$3,$4,'pending')`,
-    [meta.pageUrl?.replace(/^https?:\/\/[^/]+\/?/, '') || null, input.name ?? null, input.email,
-     [sms ? `SMS consent: ${input.phoneE164}` : null, input.email_consent ? 'Email consent: pending confirmation' : null].filter(Boolean).join('\n') || null],
+    [meta.pageUrl?.replace(/^https?:\/\/[^/]+\/?/, '') || null, input.name ?? null, auditEmail,
+     [sms ? `SMS consent: ${input.phoneE164}` : null, wantsEmail ? 'Email consent: pending confirmation' : null].filter(Boolean).join('\n') || null],
   )
 
   const confirmToken = await recordConsents(
     { email: input.email, name: input.name, phoneE164: input.phoneE164 },
-    { email: input.email_consent ? { doubleOptIn: true, text: emailText } : undefined, sms },
+    { email: wantsEmail ? { doubleOptIn: true, text: emailText } : undefined, sms },
     meta,
   )
 
@@ -277,11 +281,11 @@ export async function createSignup(input: {
   try {
     const token = await getZohoToken()
     const smsFields = crmConsentFields({ sms, phoneE164: input.phoneE164 }, meta)
-    const person = await upsertCrmConsent(token, { email: input.email, name: input.name }, smsFields, meta)
+    const person = await upsertCrmConsent(token, { email: input.email, name: input.name, phoneE164: input.phoneE164 }, smsFields, meta)
     await sql(`UPDATE leads SET crm_status = $1, crm_id = $2 WHERE id = (SELECT max(id) FROM leads WHERE email = $3 AND intent = 'newsletter')`,
-      [person ? 'synced' : 'failed', person?.id ?? null, input.email])
+      [person ? 'synced' : 'failed', person?.id ?? null, auditEmail])
 
-    if (input.email_consent && confirmToken && person) {
+    if (wantsEmail && input.email && confirmToken && person) {
       if (person.module === 'Contacts') {
         // Known customer — apply immediately rather than gating on a confirm email.
         await confirmEmailConsent(confirmToken)
