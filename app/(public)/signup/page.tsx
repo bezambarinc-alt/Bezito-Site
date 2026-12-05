@@ -4,8 +4,8 @@ import SignupForm from '@/components/consent/SignupForm'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
-  title: 'Sign Up',
-  description: 'Be the first to know — new pieces, new cuts, and private appointments from the Bez Ambar atelier in Los Angeles.',
+  title: 'Sign Up for Texts',
+  description: 'Sign up for texts from Bez Ambar — be the first to know about new pieces, new cuts, and private appointments from the Los Angeles atelier.',
 }
 
 export default function SignupPage() {
@@ -26,8 +26,8 @@ export default function SignupPage() {
         <div className={styles.panel}>
           <div className={styles.panelInner}>
             <p className={styles.wordmark}>BEZ AMBAR</p>
-            <h1 className={styles.heading}>Be the first to know.</h1>
-            <p className={styles.sub}>New pieces, new cuts, and private appointments — word from the atelier, by email or text.</p>
+            <h1 className={styles.heading}>Sign up for texts.</h1>
+            <p className={styles.sub}>Be the first to know about new pieces, new cuts, and private appointments from the atelier.</p>
             <SignupForm />
           </div>
         </div>
