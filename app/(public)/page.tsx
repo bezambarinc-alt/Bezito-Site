@@ -59,7 +59,7 @@ export default function HomePage() {
         title="Drawn, Engineered, Finished by Hand"
         body="For decades Bez Ambar has pushed the diamond cutting and faceting industry—treating every component as an act of high artistry. We honour the tools of tradition while constantly searching for new directions in style, technology, and technique. Everything we make arrives at uncompromised excellence."
         ctaLabel="Inside the Atelier"
-        ctaHref="/about-bez-ambar"
+        ctaHref="/bespoke"
       />
 
       {/* The Details — Plissé ring */}
@@ -69,6 +69,8 @@ export default function HomePage() {
         eyebrow="The Details"
         title="Exact by Design."
         body="Every stone is cut to the geometry of its position — calibrated, shaped, and set so nothing is ever off. Not by a degree. Not ever."
+        ctaLabel="Commission a Piece"
+        ctaHref="/bespoke"
       />
 
       {/* Hero image break — Chiseling Light / designer portrait */}
