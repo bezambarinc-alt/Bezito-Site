@@ -180,7 +180,7 @@ All public-page CTAs open the `InquiryDrawer` with a pre-filled intent. Zero har
 
 ### 6. Zoho CRM — lead ingestion rules
 
-All form submissions (InquiryDrawer, ContactForm, ArchiveModal) → Neon Postgres FIRST, then Zoho CRM best-effort. Zoho failure must never cause a 500 or lose a lead.
+All inquiry submissions (InquiryDrawer — the only inquiry form) → Neon Postgres FIRST, then Zoho CRM best-effort. Zoho failure must never cause a 500 or lose a lead.
 
 **Never change without reading this:**
 - `Lead_Source` is a picklist — always pass `'Web Site'` (hardcoded constant in each file). Do NOT pass a sku, slug, or ad-hoc string — it silently pollutes CRM reporting without error.

@@ -10,7 +10,7 @@ import { EMAIL_CONSENT_TEXT } from '@/lib/consent'
  * lib/leads.ts — SINGLE SOURCE OF TRUTH for lead creation.
  *
  * The InquiryDrawer server action (app/actions/inquiry.ts) and
- * the REST route used by ArchiveModal + Newsletter (app/api/lead/route.ts)
+ * the legacy REST route (app/api/lead/route.ts — no current site callers)
  * funnel through createLead(). Previously each reimplemented the INSERT, the
  * Zoho routing, and the crm_status bookkeeping — ~150 duplicated lines that
  * drifted (the page_slug FK guard existed in one and not the other, which broke

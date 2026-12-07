@@ -64,9 +64,11 @@ Not the same as the InquiryDrawer. Do not conflate.
 | Product page footer | `InquireFooter` block | Piece inquiry |
 | Inline product CTA | `InquireCta` block | Piece inquiry |
 | Homepage | `ConciergeCtaButton` | General |
-| Newsletter form | `Newsletter` | Newsletter subscribe |
-| Archive modal | `ArchiveModal` | Archive piece inquiry |
-| Contact page | `ContactForm` | General contact |
+| Archive grid / archive PDP | `ArchiveClient`, `?piece=` deep link | A Piece from the Archive |
+| Trade SKU pages | `TradeCTA` | A Piece from the Collection |
+| Atelier banner (home, PDPs, archive, content pages) | `AtelierBanner` | Commission a Piece |
+| Contact page rows | `ContactChannels` | Appointment / Commission / General Inquiry ("Email Us") |
+| Footer newsletter | `Newsletter` → `/api/signup` | Newsletter (double opt-in confirm email) |
 
 ---
 

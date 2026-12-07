@@ -14,7 +14,8 @@ function isAllowedOrigin(origin: string | null): boolean {
   )
 }
 
-// REST entry point for client-side fetch callers (ArchiveModal, Newsletter).
+// Legacy REST entry point — no current on-site callers (inquiries use the server
+// action, newsletter uses /api/signup). Kept for any old client still posting here.
 // All lead-creation + Zoho logic lives in lib/leads.ts — this handler owns only
 // the HTTP concerns: origin check, rate limiting, input validation, status codes.
 export async function POST(req: NextRequest) {
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'invalid email' }, { status: 400 })
   }
 
-  // Normalize legacy intent value sent by ArchiveModal
+  // Normalize legacy intent value sent by the removed ArchiveModal
   const normalizedIntent = body?.intent === 'Archive Inquiry' ? 'A Piece from the Archive' : (body?.intent ?? null)
 
   try {

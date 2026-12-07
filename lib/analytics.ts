@@ -37,7 +37,7 @@ export function trackSignup(params: {
 
 /** Unified lead event — covers every inquiry/contact form success. */
 export function trackLead(params: {
-  method: 'inquiry_drawer' | 'archive_modal' | 'newsletter' | 'contact_page'
+  method: 'inquiry_drawer' | 'newsletter'
   intent?: string
   sku?: string | null
   page_slug?: string | null

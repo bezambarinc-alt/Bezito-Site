@@ -193,9 +193,6 @@ Horizontal carousel of archive items — `components/archive/ArchiveCarousel.tsx
 ### `ArchiveFilterRow`
 Category/material filter controls — `components/archive/ArchiveFilterRow.tsx`
 
-### `ArchiveModal`
-Video player + inquiry modal for archive items — `components/archive/ArchiveModal.tsx`
-
 ---
 
 ## Page-specific
