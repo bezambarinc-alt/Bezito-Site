@@ -13,7 +13,7 @@ export default function AtelierBanner() {
           releasing the fire already waiting inside it. It&apos;s sculpting with light.
         </p>
         <div className={styles.btnRow}>
-          <InquiryButton className={styles.btn}>
+          <InquiryButton className={styles.btn} intent="Commission a Piece">
             Begin with your stone
           </InquiryButton>
         </div>

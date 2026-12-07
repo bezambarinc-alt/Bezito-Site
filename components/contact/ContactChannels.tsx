@@ -82,7 +82,7 @@ export default function ContactChannels() {
       </li>
 
       <li>
-        <button type="button" className={styles.row} onClick={() => inquiry()}>
+        <button type="button" className={styles.row} onClick={() => inquiry('General Inquiry')}>
           <span className={styles.rowIcon} aria-hidden>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
               <rect x="2" y="3.5" width="14" height="11" rx="1" stroke="currentColor" strokeWidth="1.1" />
