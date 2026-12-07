@@ -452,6 +452,7 @@ CREATE TABLE IF NOT EXISTS marketing_consents (
   confirmed_at   TIMESTAMPTZ,                  -- NULL until confirmed when double_opt_in
   crm_status     TEXT,
   campaigns_status TEXT,
+  confirm_email_status TEXT,                   -- double opt-in send result: sent | failed: … | skipped: … (027)
   created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS marketing_consents_email_idx ON marketing_consents (lower(email));

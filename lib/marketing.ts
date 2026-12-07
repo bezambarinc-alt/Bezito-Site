@@ -196,7 +196,7 @@ export async function subscribeConsumer(token: string, email: string, name?: str
 }
 
 /** Email the double opt-in confirmation link via CRM send_mail (Leads only). */
-export async function sendConfirmEmail(token: string, leadId: string, to: { email: string; name?: string | null }, confirmUrl: string): Promise<boolean> {
+export async function sendConfirmEmail(token: string, leadId: string, to: { email: string; name?: string | null }, confirmUrl: string): Promise<{ ok: boolean; detail: string }> {
   const first = to.name?.trim().split(/\s+/)[0]
   const content = `<div style="font-family:Georgia,serif;color:#1a1a1a;max-width:520px;margin:0 auto;padding:32px 24px;line-height:1.7">
 <p style="font-family:Arial,sans-serif;font-weight:700;letter-spacing:4px;font-size:14px;margin:0 0 28px">BEZ AMBAR</p>
@@ -206,7 +206,7 @@ export async function sendConfirmEmail(token: string, leadId: string, to: { emai
 <p style="font-size:13px;color:#666">If you did not sign up, simply ignore this email and you will not hear from us.</p>
 <p style="font-size:12px;color:#888;margin-top:32px">BEZ AMBAR · 611 Wilshire Blvd #325, Los Angeles, CA 90017 · (213) 629-9191</p>
 </div>`
-  const { json } = await zoho(token, `https://www.zohoapis.com/crm/v3/Leads/${leadId}/actions/send_mail`, {
+  const { status, json } = await zoho(token, `https://www.zohoapis.com/crm/v3/Leads/${leadId}/actions/send_mail`, {
     method: 'POST',
     body: JSON.stringify({ data: [{
       from: CRM_FROM,
@@ -216,7 +216,16 @@ export async function sendConfirmEmail(token: string, leadId: string, to: { emai
       mail_format: 'html',
     }] }),
   })
-  return (json?.data as Array<{ status?: string }> | undefined)?.[0]?.status === 'success'
+  const rec = (json?.data as Array<{ status?: string; code?: string; message?: string }> | undefined)?.[0]
+  if (rec?.status === 'success') return { ok: true, detail: 'sent' }
+  const detail = `failed: http ${status} ${rec?.code ?? (json?.code as string | undefined) ?? ''} ${rec?.message ?? (json?.message as string | undefined) ?? ''}`.trim().slice(0, 300)
+  console.error('[signup] confirm email', detail)
+  return { ok: false, detail }
+}
+
+async function setConfirmEmailStatus(confirmToken: string, status: string) {
+  await sql(`UPDATE marketing_consents SET confirm_email_status = $1 WHERE confirm_token = $2`, [status.slice(0, 300), confirmToken])
+    .catch((e) => console.error('[signup] could not record confirm_email_status:', (e as Error)?.message ?? e))
 }
 
 /** Confirm a pending double opt-in. Returns 'confirmed' | 'already' | 'invalid'. */
@@ -285,19 +294,26 @@ export async function createSignup(input: {
     await sql(`UPDATE leads SET crm_status = $1, crm_id = $2 WHERE id = (SELECT max(id) FROM leads WHERE email = $3 AND intent = 'newsletter')`,
       [person ? 'synced' : 'failed', person?.id ?? null, auditEmail])
 
-    if (wantsEmail && input.email && confirmToken && person) {
-      if (person.module === 'Contacts') {
+    if (wantsEmail && input.email && confirmToken) {
+      if (!person) {
+        await setConfirmEmailStatus(confirmToken, 'skipped: CRM record not created')
+      } else if (person.module === 'Contacts') {
         // Known customer — apply immediately rather than gating on a confirm email.
         await confirmEmailConsent(confirmToken)
+        await setConfirmEmailStatus(confirmToken, 'skipped: existing customer, auto-confirmed')
         confirmSent = false
       } else {
         const url = `${input.appUrl}/newsletter/confirm?token=${confirmToken}`
-        confirmSent = await sendConfirmEmail(token, person.id, { email: input.email, name: input.name }, url)
+        const res = await sendConfirmEmail(token, person.id, { email: input.email, name: input.name }, url)
+        await setConfirmEmailStatus(confirmToken, res.detail)
+        confirmSent = res.ok
       }
     }
   } catch (e) {
     // consent rows are saved; CRM sync can be retried
-    console.error('[signup] CRM/confirm step failed:', (e as Error)?.message ?? e)
+    const msg = String((e as Error)?.message ?? e)
+    console.error('[signup] CRM/confirm step failed:', msg)
+    if (wantsEmail && confirmToken) await setConfirmEmailStatus(confirmToken, `failed: ${msg}`)
   }
   return { confirmSent }
 }
