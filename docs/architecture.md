@@ -126,7 +126,7 @@ Neon: target table + audit_log entry
 - Preview PIN: 4-digit cryptographically random (`node:crypto` `randomInt`), 48h window
 
 ### Rate limiting
-All login endpoints (admin + client portal): 5 attempts / 15 min per IP. DB-backed via `login_attempts` table. Returns `429` with `Retry-After: 900`.
+All login endpoints (admin + client portal): 5 attempts / 15 min per IP. DB-backed via `login_attempts` table. Returns `429` with `Retry-After: 900`. Public forms (inquiry, lead, signup) have their own separate 5 / 15 min budget (`checkRateLimit(ip, 'form')`).
 
 ### Input validation
 All API routes validate input with Zod before any DB operation. Invalid input returns 400 with issue details (admin routes) or a generic error (public routes).

@@ -138,7 +138,7 @@ Preview page accepts `?tpl=<templateId>` with a valid `session` cookie (admin JW
 
 ## Rate limiting
 
-Shared table `login_attempts` applies to all login endpoints:
+Shared table `login_attempts` applies to all login endpoints (scope `'auth'`, keyed by raw IP). Public forms (inquiry drawer, `/api/lead`, `/api/signup`) use scope `'form'` (keyed `form:<ip>`) — a separate budget, so form submissions and logins never block each other:
 
 | Setting | Value |
 |---|---|

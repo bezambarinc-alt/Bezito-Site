@@ -28,9 +28,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   const ip = getClientIp(req.headers)
-  const { allowed } = await checkRateLimit(ip)
+  const { allowed } = await checkRateLimit(ip, 'form')
   if (!allowed) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
-  await recordAttempt(ip, true)
+  await recordAttempt(ip, true, 'form')
 
   const b = (await req.json().catch(() => null)) as {
     name?: string; email?: string; phone?: string; emailConsent?: boolean; smsConsent?: boolean

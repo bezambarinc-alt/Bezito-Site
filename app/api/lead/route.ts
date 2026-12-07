@@ -23,14 +23,14 @@ export async function POST(req: NextRequest) {
   }
 
   const { ip } = getGeo(req)
-  const { allowed } = await checkRateLimit(ip)
+  const { allowed } = await checkRateLimit(ip, 'form')
   if (!allowed) {
     return NextResponse.json(
       { error: 'Too many requests. Please try again later.' },
       { status: 429, headers: { 'Retry-After': '900' } },
     )
   }
-  await recordAttempt(ip, true)
+  await recordAttempt(ip, true, 'form')
 
   const body = await req.json().catch(() => null) as {
     name?: string

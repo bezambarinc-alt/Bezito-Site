@@ -51,7 +51,7 @@ export async function submitInquiry(
   formData: FormData,
 ): Promise<InquiryState> {
   const ip = getClientIp(await headers())
-  const { allowed } = await checkRateLimit(ip)
+  const { allowed } = await checkRateLimit(ip, 'form')
   if (!allowed) {
     return { status: 'error', message: 'Too many requests. Please try again later.' }
   }
@@ -93,7 +93,7 @@ export async function submitInquiry(
     return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors: { phone: 'Enter a US mobile number to receive texts' } }
   }
 
-  await recordAttempt(ip, true)
+  await recordAttempt(ip, true, 'form')
 
   // Durable save + best-effort Zoho sync all live in lib/leads.ts so the server
   // action and the /api/lead route can never diverge. A Zoho failure is recorded
