@@ -139,9 +139,15 @@ export default async function ProductPage({
   const category      = (s.category ?? urlCategory).toLowerCase()
   const categoryLabel = getCategoryLabel(category)
 
-  const stoneParts = [s.gemStone, s.color, s.clarity, s.caratWeight].filter(Boolean)
+  // One labelled line per attribute (Bez, 2026-12-07) — rendered via white-space: pre-line.
+  const stoneLines = [
+    s.gemStone    ? `Shape: ${s.gemStone}`           : null,
+    s.color       ? `Color: ${s.color}`              : null,
+    s.clarity     ? `Clarity: ${s.clarity}`          : null,
+    s.caratWeight ? `Carat weight: ${s.caratWeight}` : null,
+  ].filter(Boolean)
   const specItems: SpecItem[] = [
-    stoneParts.length ? { label: 'Gemstone Details', body: stoneParts.join(' · ') } : null,
+    stoneLines.length ? { label: 'Gemstone Details', body: stoneLines.join('\n') } : null,
     s.stoneNotes      ? { label: 'Stone Weights',    body: s.stoneNotes }           : null,
     s.metal           ? { label: 'Metal',            body: s.metal }               : null,
     { label: 'Shipping',  body: 'Complimentary worldwide shipping · Fully insured' },

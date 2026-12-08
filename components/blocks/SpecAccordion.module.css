@@ -41,6 +41,7 @@
   font-size: 0.98rem;
   line-height: 1.7;
   color: var(--ba-accordion-body, var(--ba-cream));
+  white-space: pre-line; /* multi-line bodies (e.g. Gemstone Details) keep their line breaks */
   animation: ba-fade 0.35s ease both;
 }
 
