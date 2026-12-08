@@ -284,13 +284,13 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
                 <>
                   {/* 2 cards → Tile A (cut-specific video, spans 2 rows) */}
                   {cards.slice(0, 2).map(renderCard)}
-                  <VideoTile key={tiles.tileA.url} config={tiles.tileA} tall />
+                  <VideoTile key="tile-a" config={tiles.tileA} tall />
                   {/* Next 8 cards → Tile B (hidden when null) */}
                   {cards.slice(2, 10).map(renderCard)}
                   {tiles.tileB && (
                     tiles.tileB.type === 'video'
-                      ? <VideoTile key={tiles.tileB.url} config={tiles.tileB} />
-                      : <ImageTile config={tiles.tileB} />
+                      ? <VideoTile key="tile-b" config={tiles.tileB} />
+                      : <ImageTile key="tile-b" config={tiles.tileB} />
                   )}
                   {/* Next 8 cards */}
                   {cards.slice(10, 18).map(renderCard)}
@@ -299,8 +299,8 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
                   {/* End: Tile C (hidden when null) */}
                   {tiles.tileC && (
                     tiles.tileC.type === 'video'
-                      ? <VideoTile key={tiles.tileC.url} config={tiles.tileC} />
-                      : <EditorialTile config={tiles.tileC} />
+                      ? <VideoTile key="tile-c" config={tiles.tileC} />
+                      : <EditorialTile key="tile-c" config={tiles.tileC} />
                   )}
                 </>
               )

@@ -451,7 +451,7 @@
 .ask:hover { color: var(--ba-gold, #95826b); }
 
 /* ── editorial tile ─────────────────────────────────────────────────── */
-.tilewrap { min-height: 100%; }
+.tilewrap { min-height: 100%; height: 100%; }
 .tileSpan2 { grid-column: span 2; }
 .tileRows2 { grid-row: span 2; }
 
