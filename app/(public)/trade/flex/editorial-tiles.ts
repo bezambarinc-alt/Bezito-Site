@@ -54,7 +54,7 @@ export interface CutTiles {
 
 const FLEXING_VIDEO: EditorialTileConfig = {
   type: 'video',
-  url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXEM100N/5FLXEM100N_Platinum_Model_Flexing_5s.mp4',
+  url: 'https://res.cloudinary.com/dlg2mou53/video/upload/w_1920,c_limit,q_auto/Jewelry%20Videos/Bracelets/5FLXEM100N/5FLXEM100N_Platinum_Model_Flexing.mp4',
 }
 
 const EM_STRETCH_VIDEO: EditorialTileConfig = {
