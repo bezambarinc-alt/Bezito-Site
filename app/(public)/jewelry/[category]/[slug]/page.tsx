@@ -140,10 +140,15 @@ export default async function ProductPage({
   const categoryLabel = getCategoryLabel(category)
 
   // One labelled line per attribute (Bez, 2026-12-07) — rendered via white-space: pre-line.
+  // Color + clarity share one "Quality" line in trade notation (D-VS); fancy/named
+  // colors that aren't a single letter grade use a comma instead (Fancy Yellow, VS).
+  const isLetterGrade = !!s.color && /^[D-Z]$/i.test(s.color.trim())
+  const quality = s.color && s.clarity
+    ? `${s.color}${isLetterGrade ? '-' : ', '}${s.clarity}`
+    : (s.color || s.clarity || null)
   const stoneLines = [
     s.gemStone    ? `Shape: ${s.gemStone}`           : null,
-    s.color       ? `Color: ${s.color}`              : null,
-    s.clarity     ? `Clarity: ${s.clarity}`          : null,
+    quality       ? `Quality: ${quality}`            : null,
     s.caratWeight ? `Carat weight: ${s.caratWeight}` : null,
   ].filter(Boolean)
   // Stone weights / notes live in the same tab as the details (Bez, 2026-12-07).
