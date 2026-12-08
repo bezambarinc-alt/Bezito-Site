@@ -146,9 +146,10 @@ export default async function ProductPage({
     s.clarity     ? `Clarity: ${s.clarity}`          : null,
     s.caratWeight ? `Carat weight: ${s.caratWeight}` : null,
   ].filter(Boolean)
+  // Stone weights / notes live in the same tab as the details (Bez, 2026-12-07).
+  const gemstoneBody = [stoneLines.join('\n'), s.stoneNotes].filter(Boolean).join('\n\n')
   const specItems: SpecItem[] = [
-    stoneLines.length ? { label: 'Gemstone Details', body: stoneLines.join('\n') } : null,
-    s.stoneNotes      ? { label: 'Stone Weights',    body: s.stoneNotes }           : null,
+    gemstoneBody ? { label: 'Gemstone Details', body: gemstoneBody } : null,
     s.metal           ? { label: 'Metal',            body: s.metal }               : null,
     { label: 'Shipping',  body: 'Complimentary worldwide shipping · Fully insured' },
     { label: 'Warranty',  body: 'Lifetime warranty on craftsmanship and materials. Complimentary annual inspection.' },
