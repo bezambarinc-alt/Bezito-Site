@@ -112,9 +112,9 @@ function expandPiece(piece: Piece): Array<{ piece: Piece; metal?: MetalVariant }
   return [{ piece }]
 }
 
-function VideoTile({ config }: { config: EditorialTileConfig }) {
+function VideoTile({ config, tall }: { config: EditorialTileConfig; tall?: boolean }) {
   return (
-    <div className={`${s.tilewrap} ${s.tileSpan2}`}>
+    <div className={`${s.tilewrap} ${s.tileSpan2}${tall ? ` ${s.tileRows2}` : ''}`}>
       <div className={s.videoTile}>
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video src={config.url} autoPlay muted loop playsInline />
@@ -282,18 +282,26 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
               )
               return (
                 <>
-                  {/* 2 cards → Tile A (cut-specific video) */}
+                  {/* 2 cards → Tile A (cut-specific video, spans 2 rows) */}
                   {cards.slice(0, 2).map(renderCard)}
-                  <VideoTile key={tiles.tileA.url} config={tiles.tileA} />
+                  <VideoTile key={tiles.tileA.url} config={tiles.tileA} tall />
                   {/* Next 8 cards → Tile B (hidden when null) */}
                   {cards.slice(2, 10).map(renderCard)}
-                  {tiles.tileB && <ImageTile config={tiles.tileB} />}
+                  {tiles.tileB && (
+                    tiles.tileB.type === 'video'
+                      ? <VideoTile key={tiles.tileB.url} config={tiles.tileB} />
+                      : <ImageTile config={tiles.tileB} />
+                  )}
                   {/* Next 8 cards */}
                   {cards.slice(10, 18).map(renderCard)}
                   {/* Remaining cards */}
                   {cards.slice(18).map(renderCard)}
                   {/* End: Tile C (hidden when null) */}
-                  {tiles.tileC && <EditorialTile config={tiles.tileC} />}
+                  {tiles.tileC && (
+                    tiles.tileC.type === 'video'
+                      ? <VideoTile key={tiles.tileC.url} config={tiles.tileC} />
+                      : <EditorialTile config={tiles.tileC} />
+                  )}
                 </>
               )
             })()}

@@ -453,9 +453,11 @@
 /* ── editorial tile ─────────────────────────────────────────────────── */
 .tilewrap { min-height: 100%; }
 .tileSpan2 { grid-column: span 2; }
+.tileRows2 { grid-row: span 2; }
 
 /* Full-width tiles on tablet and mobile */
 @media (max-width: 980px) { .tileSpan2 { grid-column: span 3; } }
+@media (max-width: 980px) { .tileRows2 { grid-row: span 1; } }
 @media (max-width: 560px) { .tileSpan2 { grid-column: span 1; } }
 
 /* Video tile (Tile A) */
