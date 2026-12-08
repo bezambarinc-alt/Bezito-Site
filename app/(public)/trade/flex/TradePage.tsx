@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo, useRef, useEffect } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { cldUrl } from '@/lib/cloudinary'
 import s from './page.module.css'
@@ -112,33 +112,12 @@ function expandPiece(piece: Piece): Array<{ piece: Piece; metal?: MetalVariant }
   return [{ piece }]
 }
 
-function reverseUrl(url: string) {
-  return url.replace('/upload/', '/upload/e_reverse,')
-}
-
-function VideoTile({ config, tall, boomerang }: { config: EditorialTileConfig; tall?: boolean; boomerang?: boolean }) {
-  const [forward, setForward] = useState(true)
-
-  // Reset direction when the source video changes (e.g. cut filter switch)
-  useEffect(() => { setForward(true) }, [config.url])
-
-  const src = boomerang && !forward ? reverseUrl(config.url) : config.url
-
+function VideoTile({ config, tall }: { config: EditorialTileConfig; tall?: boolean }) {
   return (
     <div className={`${s.tilewrap} ${s.tileSpan2}${tall ? ` ${s.tileRows2}` : ''}`}>
       <div className={s.videoTile}>
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <video
-          key={src}
-          src={src}
-          autoPlay
-          muted
-          loop={!boomerang}
-          playsInline
-          onEnded={boomerang ? () => setForward(f => !f) : undefined}
-        />
-        {/* Preload the reversed clip so the direction flip is seamless */}
-        {boomerang && <video src={reverseUrl(config.url)} preload="auto" style={{ display: 'none' }} />}
+        <video src={config.url} autoPlay muted loop playsInline />
       </div>
     </div>
   )
@@ -303,9 +282,9 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
               )
               return (
                 <>
-                  {/* 2 cards → Tile A (cut-specific video, spans 2 rows, boomerang) */}
+                  {/* 2 cards → Tile A (cut-specific video, spans 2 rows) */}
                   {cards.slice(0, 2).map(renderCard)}
-                  <VideoTile key="tile-a" config={tiles.tileA} tall boomerang />
+                  <VideoTile key="tile-a" config={tiles.tileA} tall />
                   {/* Next 8 cards → Tile B (hidden when null) */}
                   {cards.slice(2, 10).map(renderCard)}
                   {tiles.tileB && (
