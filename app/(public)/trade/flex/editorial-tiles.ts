@@ -71,21 +71,21 @@ export const TILES_BY_CUT: Record<'all' | 'round' | 'emerald' | 'asscher', CutTi
   all: {
     tileA: FLEXING_VIDEO,
     tileB: EM_STRETCH_VIDEO,
-    tileC: EM_STRETCH_VIDEO,
+    tileC: ROUND_STRETCH_VIDEO,
   },
   round: {
     tileA: FLEXING_VIDEO,     // round version to be swapped in later
-    tileB: ROUND_STRETCH_VIDEO,
+    tileB: EM_STRETCH_VIDEO,
     tileC: ROUND_STRETCH_VIDEO,
   },
   emerald: {
     tileA: FLEXING_VIDEO,
     tileB: EM_STRETCH_VIDEO,
-    tileC: EM_STRETCH_VIDEO,
+    tileC: ROUND_STRETCH_VIDEO,
   },
   asscher: {
     tileA: FLEXING_VIDEO,
     tileB: EM_STRETCH_VIDEO,
-    tileC: EM_STRETCH_VIDEO,
+    tileC: ROUND_STRETCH_VIDEO,
   },
 }
