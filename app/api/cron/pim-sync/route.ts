@@ -56,7 +56,16 @@ const FIELDS = [
   'Black_Gold_Front_URL', 'Black_Gold_Top_URL', 'Black_Gold_Angled_URL', 'Black_Gold_Model_URL', 'Black_Gold_Video_URL', 'Black_Gold_Closeup_URL',
   'Available_Metals',
   'Product_Type', 'Stone_Count', 'Stone_Weight_Each',
-].join(',')
+]
+
+// Zoho CRM v3 GET /Products accepts at most 50 fields per request (HTTP 400 above
+// that — this broke the sync 2026-12-03 when FIELDS reached 52). Fetch in batches
+// and merge by record id so the list can keep growing.
+const MAX_FIELDS_PER_REQUEST = 50
+const FIELD_BATCHES: string[] = []
+for (let i = 0; i < FIELDS.length; i += MAX_FIELDS_PER_REQUEST) {
+  FIELD_BATCHES.push(FIELDS.slice(i, i + MAX_FIELDS_PER_REQUEST).join(','))
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -172,14 +181,14 @@ const parseRelatedSkus = (v: unknown): string[] | null => {
   return codes.length ? Array.from(new Set(codes)) : null
 }
 
-async function fetchAllProducts(token: string): Promise<ZohoProduct[]> {
+async function fetchProductBatch(token: string, fields: string): Promise<ZohoProduct[]> {
   const all: ZohoProduct[] = []
   let page = 1
   let moreRecords = true
 
   while (moreRecords) {
     const res = await fetch(
-      `${ZOHO_CRM_BASE}/Products?fields=${FIELDS}&per_page=200&page=${page}`,
+      `${ZOHO_CRM_BASE}/Products?fields=${fields}&per_page=200&page=${page}&sort_by=id&sort_order=asc`,
       { headers: { Authorization: `Zoho-oauthtoken ${token}` } },
     )
 
@@ -189,7 +198,8 @@ async function fetchAllProducts(token: string): Promise<ZohoProduct[]> {
     }
 
     if (!res.ok) {
-      throw new Error(`Zoho Products fetch failed: ${res.status} page=${page}`)
+      const body = await res.text().catch(() => '')
+      throw new Error(`Zoho Products fetch failed: ${res.status} page=${page} ${body.slice(0, 200)}`)
     }
 
     const json = (await res.json()) as {
@@ -206,6 +216,19 @@ async function fetchAllProducts(token: string): Promise<ZohoProduct[]> {
   }
 
   return all
+}
+
+async function fetchAllProducts(token: string): Promise<ZohoProduct[]> {
+  const byId = new Map<string, ZohoProduct>()
+  for (const [i, fields] of FIELD_BATCHES.entries()) {
+    if (i > 0) await sleep(300)
+    for (const rec of await fetchProductBatch(token, fields)) {
+      const id = String((rec as { id?: unknown }).id ?? '')
+      if (!id) continue
+      byId.set(id, { ...(byId.get(id) ?? {}), ...rec } as ZohoProduct)
+    }
+  }
+  return [...byId.values()]
 }
 
 export async function GET(req: NextRequest) {
