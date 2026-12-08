@@ -100,8 +100,8 @@ export default function LayoutDefault({
         )}
         {/* Bespoke note — same on every PDP; copy approved by Bez 2026-12-07. No CTA: the Inquire pill covers it. */}
         <p className={styles.bespokeNote}>
-          The design is drawn. The stone is still open: almost any gem, precious or semi-precious,
-          in yellow, white or rose gold, or platinum. Same design. Your&nbsp;piece.
+          Made for you. Set in almost any precious or semi-precious stone. Cast in yellow, white
+          or rose gold, or platinum. The atelier does the&nbsp;rest.
         </p>
         <div className={styles.specDetails}>
           <SpecAccordion block={accordionBlock} variant="light" />
