@@ -95,14 +95,14 @@ export default function LayoutDefault({
           <p className={styles.heroSubtitle}>{product.specs.subtitle}</p>
         )}
         <p className={styles.heroRefLine}>Ref. {product.sku}</p>
+        {product.sku === 'C0434' && (
+          <p className={styles.bespokeNote}>
+            Made for you. Each Inversa is made to order at our Los Angeles atelier. Visit us for a private showing, or we arrange delivery to a trusted jeweler near you so you can see the piece in person.
+          </p>
+        )}
         {product.specs.lede && (
           <p className={styles.heroCopy}>{product.specs.lede}</p>
         )}
-        {/* Bespoke note — same on every PDP; copy approved by Bez 2026-12-07. No CTA: the Inquire pill covers it. */}
-        <p className={styles.bespokeNote}>
-          Made for you. Set in almost any precious or semi-precious stone. Cast in yellow, white
-          or rose gold, or platinum. The atelier does the&nbsp;rest.
-        </p>
         <div className={styles.specDetails}>
           <SpecAccordion block={accordionBlock} variant="light" />
         </div>
