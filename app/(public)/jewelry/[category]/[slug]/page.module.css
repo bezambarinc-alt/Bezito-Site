@@ -155,6 +155,16 @@
   margin: 0;
 }
 
+/* Bespoke note under the lede — quieter than the description, same editorial face */
+.bespokeNote {
+  font-family: var(--ba-font-editorial);
+  font-size: 14px;
+  line-height: 1.75;
+  font-style: italic;
+  color: var(--ba-ink-soft);
+  margin: 1.4rem 0 0;
+}
+
 .specDetails {
   margin-top: clamp(3rem, 5vw, 5rem);
 }

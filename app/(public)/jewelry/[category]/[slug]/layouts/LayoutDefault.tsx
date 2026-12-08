@@ -98,6 +98,11 @@ export default function LayoutDefault({
         {product.specs.lede && (
           <p className={styles.heroCopy}>{product.specs.lede}</p>
         )}
+        {/* Bespoke note — same on every PDP; copy approved by Bez 2026-12-07. No CTA: the Inquire pill covers it. */}
+        <p className={styles.bespokeNote}>
+          The design is drawn. The stone is still open: almost any gem, precious or semi-precious,
+          in yellow, white or rose gold, or platinum. Same design. Your piece.
+        </p>
         <div className={styles.specDetails}>
           <SpecAccordion block={accordionBlock} variant="light" />
         </div>
