@@ -119,6 +119,8 @@ function VideoTile({ config, tall, short }: { config: EditorialTileConfig; tall?
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video src={config.url} autoPlay muted loop playsInline />
       </div>
+      {/* Desktop only: fills the space left under the trimmed Tile A */}
+      {short && <h3 className={`ba-title ${s.tileCaption}`}>Stretch open and wear.</h3>}
     </div>
   )
 }

@@ -466,6 +466,28 @@
   .tileShort video { object-position: center top; }
 }
 
+/* "Stretch open and wear." — sits in the open space under the trimmed Tile A.
+   Matches .introTitle (ba-title: font, color, uppercase, letter-spacing 0) but smaller. Hidden ≤980px. */
+.tileCaption { display: none; }
+@media (min-width: 981px) {
+  .tileShort { position: relative; }
+  .tileCaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100% / 3); /* the trimmed 25% of the grid area = 1/3 of the 75%-tall wrapper */
+    margin: 0 !important;
+    font-size: clamp(20px, 1.9vw, 26px) !important;
+    letter-spacing: 0 !important;
+    line-height: 1.08 !important;
+    text-align: center;
+  }
+}
+
 /* Video tile (Tile A) */
 .videoTile {
   position: relative;
