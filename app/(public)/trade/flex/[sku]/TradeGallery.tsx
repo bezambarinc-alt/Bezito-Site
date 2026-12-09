@@ -166,7 +166,8 @@ export default function TradeGallery({ slots, displayName, ijewelUrl, heroIsIJew
   const heroIsFirstSlot = !videoUrl && !heroIsIJewel && !!slots[0]
 
   // Desktop grid order for each piece (preserves current desktop layout)
-  const heroDesktopOrder = heroIsVideo ? validSlots.length : heroIsIJewel ? -1 : 0
+  // With a turntable video: video first (top left), Front moves to where the video was.
+  const heroDesktopOrder = heroIsVideo ? -1 : heroIsIJewel ? -1 : 0
   const carouselSlots = slots
     .map((src, i) => ({ src, i }))
     .filter(({ src, i }) => {
@@ -236,7 +237,7 @@ export default function TradeGallery({ slots, displayName, ijewelUrl, heroIsIJew
                 <div
                   key={i}
                   className={`${styles.galleryItem} ${styles.galleryCarouselItem} ${styles.galleryItemClickable}`}
-                  style={{ '--gallery-order': i } as React.CSSProperties}
+                  style={{ '--gallery-order': heroIsVideo && i === 0 ? validSlots.length : i } as React.CSSProperties}
                   onClick={e => openAt(i, e.currentTarget)}
                   onKeyDown={tileKeyDown(i)}
                   role="button"
