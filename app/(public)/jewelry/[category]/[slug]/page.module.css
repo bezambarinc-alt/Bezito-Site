@@ -155,14 +155,13 @@
   margin: 0;
 }
 
-/* Bespoke note under the lede — quieter than the description, same editorial face */
+/* Bespoke note — sits above the lede on C0434; slightly larger than the description */
 .bespokeNote {
   font-family: var(--ba-font-editorial);
-  font-size: 14px;
-  line-height: 1.75;
-  font-style: italic;
-  color: var(--ba-ink-soft);
-  margin: 1.4rem 0 0;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--ba-ink);
+  margin: 1.4rem 0 1.4rem;
 }
 
 .specDetails {
