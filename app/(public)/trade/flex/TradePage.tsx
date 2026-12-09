@@ -112,9 +112,9 @@ function expandPiece(piece: Piece): Array<{ piece: Piece; metal?: MetalVariant }
   return [{ piece }]
 }
 
-function VideoTile({ config, tall }: { config: EditorialTileConfig; tall?: boolean }) {
+function VideoTile({ config, tall, short }: { config: EditorialTileConfig; tall?: boolean; short?: boolean }) {
   return (
-    <div className={`${s.tilewrap} ${s.tileSpan2}${tall ? ` ${s.tileRows2}` : ''}`}>
+    <div className={`${s.tilewrap} ${s.tileSpan2}${tall ? ` ${s.tileRows2}` : ''}${short ? ` ${s.tileShort}` : ''}`}>
       <div className={s.videoTile}>
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video src={config.url} autoPlay muted loop playsInline />
@@ -284,7 +284,7 @@ export default function TradePage({ dbCards }: { dbCards: FlexCardData[] }) {
                 <>
                   {/* 2 cards → Tile A (cut-specific video, spans 2 rows) */}
                   {cards.slice(0, 2).map(renderCard)}
-                  <VideoTile key="tile-a" config={tiles.tileA} tall />
+                  <VideoTile key="tile-a" config={tiles.tileA} tall short />
                   {/* Next 8 cards → Tile B (hidden when null) */}
                   {cards.slice(2, 10).map(renderCard)}
                   {tiles.tileB && (

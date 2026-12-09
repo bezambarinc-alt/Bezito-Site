@@ -460,6 +460,12 @@
 @media (max-width: 980px) { .tileRows2 { grid-row: span 1; } }
 @media (max-width: 560px) { .tileSpan2 { grid-column: span 1; } }
 
+/* Tile A only (desktop >980px): ~75% of row height, anchored to top; video pinned to top so only the bottom is trimmed */
+@media (min-width: 981px) {
+  .tileShort { height: 75%; min-height: 0; align-self: start; }
+  .tileShort video { object-position: center top; }
+}
+
 /* Video tile (Tile A) */
 .videoTile {
   position: relative;
