@@ -97,7 +97,7 @@ export default function LayoutDefault({
         <p className={styles.heroRefLine}>Ref. {product.sku}</p>
         {product.sku === 'C0434' && (
           <p className={styles.bespokeNote}>
-            Made for you. Set in almost any precious or semi-precious stone — yellow, white or rose gold, or platinum. Visit our Los Angeles atelier for a private showing, or we arrange delivery to a trusted jeweler near you.
+            Made for you. Set in the stone and metal of your choice — yellow, white or rose gold, or platinum. Visit our Los Angeles atelier for a private showing, or we arrange delivery to a trusted jeweler near you.
           </p>
         )}
         {product.specs.lede && (
