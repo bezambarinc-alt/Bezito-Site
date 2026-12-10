@@ -1,6 +1,7 @@
 import { sql } from '@/lib/db'
 import type { Product, ProductMedia, ProductSpecs, MetalImages } from '@/types/products'
 import { CATEGORY_ORDER } from '@/lib/data/categories'
+import { cldVideo } from '@/lib/cloudinary'
 
 /**
  * Read helpers for the `products` cache (Zoho CRM mirror).
@@ -36,7 +37,7 @@ function rowToProduct(r: Record<string, unknown>): Product {
   const editIsImage = editVisual ? !isVideoUrl(editVisual) : false
 
   // Only video URLs go into heroVideo — images get displayed as <img>
-  const heroVideo  = heroIsVideo ? heroVisual : null
+  const heroVideo  = heroIsVideo ? cldVideo(heroVisual, 1080) : null
   // Poster is always a frame extracted from the video itself (so_1.0).
   // Using editorial_visual as poster creates a jarring mismatch jump-cut.
   const heroPoster = heroVideo

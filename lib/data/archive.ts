@@ -7,6 +7,7 @@
  */
 import 'server-only'
 import { sql } from '@/lib/db'
+import { cldVideo } from '@/lib/cloudinary'
 
 // Re-export from constants so server code needs only one import.
 export type { ArchiveEntry } from './archive-constants'
@@ -45,7 +46,7 @@ export async function getArchiveEntries() {
     slug:     row.slug,
     title:    row.title,
     sku:      row.sku,
-    mp4Url:   row.mp4_url,
+    mp4Url:   cldVideo(row.mp4_url, 1080),
     category: row.category,
     shapes:   Array.isArray(row.shapes) ? row.shapes : [],
     colors:   Array.isArray(row.colors) ? row.colors : [],
@@ -89,7 +90,7 @@ export async function getArchiveByCategory(category: string) {
     slug:     row.slug,
     title:    row.title,
     sku:      row.sku,
-    mp4Url:   row.mp4_url,
+    mp4Url:   cldVideo(row.mp4_url, 1080),
     category: row.category,
     shapes:   Array.isArray(row.shapes) ? row.shapes : [],
     colors:   Array.isArray(row.colors) ? row.colors : [],
@@ -115,7 +116,7 @@ export async function getArchiveBySlug(slug: string) {
     slug:        row.slug,
     title:       row.title,
     sku:         row.sku,
-    mp4Url:      row.mp4_url,
+    mp4Url:      cldVideo(row.mp4_url, 1080),
     category:    row.category,
     shapes:      Array.isArray(row.shapes) ? row.shapes : [],
     colors:      Array.isArray(row.colors) ? row.colors : [],

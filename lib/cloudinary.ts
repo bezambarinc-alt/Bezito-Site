@@ -31,6 +31,16 @@ function isTransformSegment(seg: string): boolean {
   })
 }
 
+/**
+ * Resize a Cloudinary video URL to a capped width, preserving aspect ratio.
+ * Uses H.264 for broad browser compatibility and auto quality.
+ * Passes non-Cloudinary URLs through unchanged.
+ */
+export function cldVideo(url: string | null | undefined, width: number): string {
+  if (!url) return ''
+  return cldUrl(url, `c_limit,w_${width},q_auto,vc_h264`)
+}
+
 export function cldUrl(url: string, transforms: string): string {
   const marker = '/upload/'
   const idx = url.indexOf(marker)
