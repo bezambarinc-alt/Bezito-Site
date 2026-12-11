@@ -72,6 +72,16 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined
 
+// Strip Cloudinary version segments (/v1234567890/) so stored URLs always
+// resolve to the latest upload at that path, not a pinned historical version.
+const stripCldVersion = (url: string): string =>
+  url.replace(/\/upload\/v\d+\//, '/upload/')
+
+const cldAsset = (v: unknown): string | undefined => {
+  const s = str(v)
+  return s ? stripCldVersion(s) : undefined
+}
+
 const CAT_SINGULAR: Record<string, string> = {
   rings: 'ring', necklaces: 'necklace', bracelets: 'bracelet',
   bands: 'band', earrings: 'earring', pendants: 'pendant',
@@ -150,10 +160,10 @@ interface ZohoProduct {
 }
 
 function buildMetalImages(p: ZohoProduct): object | null {
-  const pt = { front: str(p.Platinum_Front_URL), model: str(p.Platinum_Model_URL), top: str(p.Platinum_Top_URL), angled: str(p.Platinum_Angled_URL), video: str(p.Platinum_Video_URL), closeup: str(p.Platinum_Closeup_URL), closeup_angled: str(p.Platinum_CA_URL) }
-  const rg = { front: str(p.Rose_Gold_Front_URL), model: str(p.Rose_Gold_Model_URL), top: str(p.Rose_Gold_Top_URL), angled: str(p.Rose_Gold_Angled_URL), video: str(p.Rose_Gold_Video_URL), closeup: str(p.Rose_Gold_Closeup_URL), closeup_angled: str(p.Rose_Gold_CA_URL) }
-  const yg = { front: str(p.Yellow_Gold_Front_URL), model: str(p.Yellow_Gold_Model_URL), top: str(p.Yellow_Gold_Top_URL), angled: str(p.Yellow_Gold_Angled_URL), video: str(p.Yellow_Gold_Video_URL), closeup: str(p.Yellow_Gold_Closeup_URL), closeup_angled: str(p.Yellow_Gold_CA_URL) }
-  const bg = { front: str(p.Black_Gold_Front_URL), model: str(p.Black_Gold_Model_URL), top: str(p.Black_Gold_Top_URL), angled: str(p.Black_Gold_Angled_URL), video: str(p.Black_Gold_Video_URL), closeup: str(p.Black_Gold_Closeup_URL) }
+  const pt = { front: cldAsset(p.Platinum_Front_URL), model: cldAsset(p.Platinum_Model_URL), top: cldAsset(p.Platinum_Top_URL), angled: cldAsset(p.Platinum_Angled_URL), video: cldAsset(p.Platinum_Video_URL), closeup: cldAsset(p.Platinum_Closeup_URL), closeup_angled: cldAsset(p.Platinum_CA_URL) }
+  const rg = { front: cldAsset(p.Rose_Gold_Front_URL), model: cldAsset(p.Rose_Gold_Model_URL), top: cldAsset(p.Rose_Gold_Top_URL), angled: cldAsset(p.Rose_Gold_Angled_URL), video: cldAsset(p.Rose_Gold_Video_URL), closeup: cldAsset(p.Rose_Gold_Closeup_URL), closeup_angled: cldAsset(p.Rose_Gold_CA_URL) }
+  const yg = { front: cldAsset(p.Yellow_Gold_Front_URL), model: cldAsset(p.Yellow_Gold_Model_URL), top: cldAsset(p.Yellow_Gold_Top_URL), angled: cldAsset(p.Yellow_Gold_Angled_URL), video: cldAsset(p.Yellow_Gold_Video_URL), closeup: cldAsset(p.Yellow_Gold_Closeup_URL), closeup_angled: cldAsset(p.Yellow_Gold_CA_URL) }
+  const bg = { front: cldAsset(p.Black_Gold_Front_URL), model: cldAsset(p.Black_Gold_Model_URL), top: cldAsset(p.Black_Gold_Top_URL), angled: cldAsset(p.Black_Gold_Angled_URL), video: cldAsset(p.Black_Gold_Video_URL), closeup: cldAsset(p.Black_Gold_Closeup_URL) }
   const hasAny = [pt, rg, yg, bg].some(m => Object.values(m).some(Boolean))
   if (!hasAny) return null
   const result: Record<string, object> = {}
