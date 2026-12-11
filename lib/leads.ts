@@ -31,11 +31,12 @@ const ZOHO_LEAD_SOURCE = 'Web Site'
 /**
  * Campaign-attributed leads get an email Lead_Source (picklist values verified 2026-12-03).
  * utm_source convention (Bez, 2026-12-04): zoho_retailer_campaign → trade, zoho_consumer_campaign → retail.
+ * Brevo sends (2026-12-10): brevo_retailer_campaign → trade, brevo_consumer_campaign → retail.
  */
 function leadSourceFor(a?: Attribution | null): string {
   const src = a?.source?.toLowerCase()
-  if (src === 'zoho_retailer_campaign') return 'Email - Trade'
-  if (src === 'zoho_consumer_campaign') return 'Email - Retail'
+  if (src === 'zoho_retailer_campaign' || src === 'brevo_retailer_campaign') return 'Email - Trade'
+  if (src === 'zoho_consumer_campaign' || src === 'brevo_consumer_campaign') return 'Email - Retail'
   if (a?.medium?.toLowerCase() === 'email') {
     return a.campaign?.toLowerCase().startsWith('trade') ? 'Email - Trade' : 'Email - Retail'
   }
