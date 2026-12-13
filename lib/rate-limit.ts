@@ -46,4 +46,9 @@ export async function recordAttempt(ip: string, success: boolean, scope: RateLim
     `INSERT INTO login_attempts (ip, success) VALUES ($1, $2)`,
     [keyFor(ip, scope), success],
   )
+  // purge_old_login_attempts() (24h retention) was never scheduled — rows date
+  // back to Oct 2026. Piggyback a cheap purge on ~1 in 20 writes.
+  if (Math.random() < 0.05) {
+    await sql(`DELETE FROM login_attempts WHERE attempted_at < now() - interval '24 hours'`).catch(() => {})
+  }
 }

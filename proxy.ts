@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jwtVerify } from 'jose'
 import { isAdminRole } from '@/lib/roles'
+import { viaCloudflare } from '@/lib/client-ip'
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET!)
 
@@ -91,6 +92,23 @@ function buildCsp(nonce: string | null): string {
 
 export default async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname
+
+  // ── Origin lock ─────────────────────────────────────────────────────────────
+  // www.bezambar.com must arrive through Cloudflare (WAF, bot rules, real
+  // visitor IP). Vercel's edge also answers a direct connection carrying
+  // Host: www.bezambar.com, which skips all of that — reject it. Cloudflare's
+  // "Origin lock" Transform Rule stamps the secret header; see lib/client-ip.ts.
+  // Exempt: Vercel Cron (bearer-authenticated, may not transit Cloudflare).
+  // Fails open when ORIGIN_SECRET is unset so a missing env var can't take the
+  // site down. *.vercel.app hosts are unaffected (redirect / Vercel SSO).
+  if (
+    req.nextUrl.hostname === 'www.bezambar.com' &&
+    process.env.ORIGIN_SECRET &&
+    !path.startsWith('/api/cron/') &&
+    !viaCloudflare(req.headers)
+  ) {
+    return new NextResponse('Forbidden', { status: 403 })
+  }
 
   // Apex → www canonical redirect (301 permanent)
   if (req.nextUrl.hostname === 'bezambar.com') {
@@ -186,5 +204,8 @@ export const config = {
   // only pages on the site serving no CSP at all. They still skip the auth gate;
   // that happens in the guard at the top of middleware(), which sets the CSP
   // header before returning.
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)'],
+  //
+  // /api is included (2026-12-12) so the origin lock also covers the form and
+  // auth endpoints; API requests take the early pass-through branch above.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)'],
 }
