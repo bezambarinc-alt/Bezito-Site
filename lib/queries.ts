@@ -165,7 +165,8 @@ export async function getAllProducts(): Promise<Product[]> {
 export async function getActiveCategories(): Promise<string[]> {
   const rows = await sql<{ category: string }>(
     `SELECT DISTINCT category FROM products
-      WHERE active = true AND category IS NOT NULL`,
+      WHERE active = true AND category IS NOT NULL
+        AND (product_channel IS NULL OR product_channel != 'Trade')`,
   )
   return rows
     .map(r => r.category)
@@ -291,6 +292,7 @@ export async function getNavProducts(): Promise<{ slug: string; name: string; ca
   return sql<{ slug: string; name: string; category: string }>(
     `SELECT slug, name, lower(category) AS category FROM products
       WHERE active = true AND category IS NOT NULL
+        AND (product_channel IS NULL OR product_channel != 'Trade')
       ORDER BY featured DESC, sort_order ASC, name ASC`,
   )
 }
