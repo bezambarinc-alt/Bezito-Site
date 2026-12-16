@@ -127,7 +127,14 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
           <button className={styles.submit} onClick={onClose}>Close</button>
         </div>
       ) : (
-        <form ref={formRef} action={formAction} className={styles.form} noValidate>
+        <form
+          ref={formRef}
+          onSubmit={(e) => { e.preventDefault(); formAction(new FormData(e.currentTarget)) }}
+          className={styles.form}
+          noValidate
+        >
+          {/* onSubmit, not action={}: React 19 auto-resets a form after an action runs,
+              which blanked the intent select (and the date) whenever a submit failed. */}
           <input type="hidden" name="sku"        value={prefill.sku   ?? ''} />
           <input type="hidden" name="pieceTitle"  value={prefill.title ?? ''} />
           <input type="hidden" name="pageSlug"    value={pathname.slice(1)} />
