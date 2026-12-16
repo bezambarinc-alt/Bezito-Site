@@ -147,6 +147,7 @@ export async function getProductsByCategory(category: string): Promise<Product[]
   const rows = await sql<Record<string, unknown>>(
     `SELECT ${COLS} FROM products
       WHERE lower(category) = lower($1) AND active = true
+        AND (product_channel IS NULL OR product_channel != 'Trade')
       ORDER BY featured DESC, sort_order ASC, name ASC`,
     [category],
   )
@@ -193,7 +194,9 @@ export async function getActiveCollections(): Promise<string[]> {
 /** Featured products — drives 'From the Atelier' nav section. */
 export async function getFeaturedProducts(): Promise<Product[]> {
   const rows = await sql<Record<string, unknown>>(
-    `SELECT ${COLS} FROM products WHERE active = true AND featured = true ORDER BY sort_order ASC, name ASC`,
+    `SELECT ${COLS} FROM products WHERE active = true AND featured = true
+      AND (product_channel IS NULL OR product_channel != 'Trade')
+      ORDER BY sort_order ASC, name ASC`,
   )
   return rows.map(rowToProduct)
 }
@@ -282,7 +285,8 @@ export async function getTradeRelatedByCut(skuPattern: string, excludeSlug: stri
 /** For generateStaticParams — { category, slug } pairs for all active products. */
 export async function getAllProductParams(): Promise<{ category: string; slug: string }[]> {
   const rows = await sql<{ slug: string; category: string | null }>(
-    `SELECT slug, category FROM products WHERE active = true`,
+    `SELECT slug, category FROM products WHERE active = true
+      AND (product_channel IS NULL OR product_channel != 'Trade')`,
   )
   return rows.map(r => ({ category: (r.category ?? 'jewelry').toLowerCase(), slug: r.slug }))
 }
