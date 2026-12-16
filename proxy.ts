@@ -70,7 +70,7 @@ function buildCsp(nonce: string | null): string {
     scriptSrc,
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.curator.io`,
     `font-src 'self' https://fonts.gstatic.com data:`,
-    `img-src 'self' data: blob: https://res.cloudinary.com https://*.curator.io https://*.cdninstagram.com https://curator-assets.b-cdn.net https://*.clarity.ms https://www.facebook.com https://c.bing.com`,
+    `img-src 'self' data: blob: https://res.cloudinary.com https://*.curator.io https://*.cdninstagram.com https://curator-assets.b-cdn.net https://*.clarity.ms https://www.facebook.com https://c.bing.com https://*.zoho.com https://*.pagesense.io`,
     // The Curator feed serves Instagram video posts from its own CDN and from
     // cdninstagram; both were in img-src but not here, so every video tile on
     // /journal has been blocked since the CSP shipped. Unrelated to the policy
@@ -81,8 +81,8 @@ function buildCsp(nonce: string | null): string {
     // this list, so every PageSense request has been blocked in production since
     // the CSP shipped — the script loads, collects, and can't report. Caught by a
     // Playwright run against a local production build, not by anything in CI.
-    `connect-src 'self' https://res.cloudinary.com https://*.curator.io https://*.zoho.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.google.com https://www.googletagmanager.com https://www.facebook.com https://*.clarity.ms https://cloudflareinsights.com`,
-    `frame-src 'self' https://www.google.com https://maps.google.com https://ijewel.design`,
+    `connect-src 'self' https://res.cloudinary.com https://*.curator.io https://*.zoho.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.google.com https://www.googletagmanager.com https://www.facebook.com https://*.clarity.ms https://*.pagesense.io https://cloudflareinsights.com`,
+    `frame-src 'self' https://www.google.com https://maps.google.com https://ijewel.design https://*.pagesense.io`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
