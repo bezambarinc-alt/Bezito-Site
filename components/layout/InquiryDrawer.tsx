@@ -48,6 +48,9 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
   const [nameVal,  setNameVal]  = useState(() => readProfile().name)
   const emailField = useEmailField(() => readProfile().email)
   const emailVal = emailField.value
+  // Email value the last error was raised for — once the visitor edits the
+  // address, that stale error gives way to the live hint.
+  const [emailErrFor, setEmailErrFor] = useState<string | null>(null)
   const [phoneVal, setPhoneVal] = useState(() => readProfile().phone)
 
   // Message: intent-specific default until the visitor types their own (then theirs wins).
@@ -68,6 +71,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
   const formRef = useRef<HTMLFormElement>(null)
 
   function formAction(formData: FormData) {
+    setEmailErrFor(emailVal)
     if (emailVal.trim() && !emailField.check.valid) {
       setState({ status: 'error', message: 'Please check the highlighted fields.', fieldErrors: { email: emailField.check.error || 'A valid email is required' } })
       return
@@ -99,6 +103,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
     })
   }
 
+  const emailErr     = emailErrFor === emailVal ? state.fieldErrors?.email : undefined
   const showDate     = APPOINTMENT_INTENTS.has(intent)
   const hideMessage  = HIDE_MESSAGE_INTENTS.has(intent)
   const msgRequired  = MESSAGE_REQUIRED_INTENTS.has(intent)
@@ -151,17 +156,17 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
             <label className={styles.field}>
               <span className={styles.label}>Email Address</span>
               <input
-                className={`${styles.input}${state.fieldErrors?.email || emailField.invalid ? ` ${styles.inputErr}` : ''}`}
+                className={`${styles.input}${emailErr || emailField.invalid ? ` ${styles.inputErr}` : ''}`}
                 name="email"
                 type="email"
                 {...emailField.inputProps}
-                aria-invalid={!!state.fieldErrors?.email || emailField.invalid}
+                aria-invalid={!!emailErr || emailField.invalid}
                 placeholder="you@email.com"
                 required
                 autoComplete="email"
               />
-              {state.fieldErrors?.email
-                ? <em className={styles.err}>{state.fieldErrors.email}</em>
+              {emailErr
+                ? <em className={styles.err}>{emailErr}</em>
                 : <EmailHint field={emailField} />}
             </label>
           </div>
