@@ -126,3 +126,9 @@
     padding: 14px 0;
   }
 }
+
+.hintRow {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: left;
+}

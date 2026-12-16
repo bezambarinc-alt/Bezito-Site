@@ -420,6 +420,52 @@ html:has(main video[autoplay]):not(:has(main[data-page="pdp"])) #baHeader:not([d
   letter-spacing: 0.01em;
 }
 
+/* Mobile: the library stacks all three buttons full-width (≈ a third of the
+   screen) and Clarity showed the banner taking ~10–20% of first taps. Compact
+   single-row bar instead: short text, Accept / Necessary side by side,
+   "Manage" as a quiet text link. Consent choices are unchanged. */
+@media screen and (max-width: 640px) {
+  #cc-main .cm--bar .cm__body { padding: 0.55rem 0 0.6rem !important; }
+  #cc-main .cm--bar .cm__desc {
+    font-size: 0.72rem !important;
+    line-height: 1.45 !important;
+    padding-bottom: 0.45rem !important;
+    max-height: none !important;
+  }
+  #cc-main .cm--bar .cm__texts { padding-top: 0 !important; }
+  #cc-main .cm--bar .cm__btns {
+    border-top: none !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  #cc-main .cm--bar .cm__btn-group {
+    flex-direction: row !important;
+    gap: 0.4rem !important;
+    flex: 1 1 auto !important;
+  }
+  #cc-main .cm--bar .cm__btn + .cm__btn,
+  #cc-main .cm--bar .cm__btn-group + .cm__btn-group { margin: 0 !important; }
+  #cc-main .cm--bar .cm__btn {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0.55rem 0.7rem !important;
+    font-size: 0.7rem !important;
+    flex: 1 1 0 !important;
+  }
+  /* "Manage" → text link */
+  #cc-main .cm--bar .cm__btn[data-role="show"] {
+    flex: 0 0 auto !important;
+    background: none !important;
+    border: none !important;
+    text-decoration: underline;
+    padding: 0.55rem 0.2rem !important;
+    color: var(--cc-secondary-color) !important;
+  }
+}
+
 /* PDP: header solid white, ink text, no transition */
 html:has(main[data-page="pdp"]) #baHeader {
   background: #ffffff;

@@ -19,6 +19,8 @@ import {
 import { readProfile, saveProfile } from '@/lib/user-profile'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from '@/components/consent/ConsentFields'
+import EmailHint, { useEmailField } from '@/components/consent/EmailHint'
+import { defaultInquiryMessage } from '@/lib/data/inquiry-defaults'
 import styles from './InquiryDrawer.module.css'
 
 const initialState: InquiryState = { status: 'idle' }
@@ -44,8 +46,15 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
 
   // Identity fields — pre-filled from sessionStorage, saved on successful submit
   const [nameVal,  setNameVal]  = useState(() => readProfile().name)
-  const [emailVal, setEmailVal] = useState(() => readProfile().email)
+  const emailField = useEmailField(() => readProfile().email)
+  const emailVal = emailField.value
   const [phoneVal, setPhoneVal] = useState(() => readProfile().phone)
+
+  // Message: intent-specific default until the visitor types their own (then theirs wins).
+  const [msgVal, setMsgVal] = useState('')
+  const [msgTouched, setMsgTouched] = useState(false)
+  const defaultMsg = defaultInquiryMessage(intent, { title: prefill.title, sku: prefill.sku })
+  const shownMsg = msgTouched ? msgVal : defaultMsg
 
   // Optional marketing consent — both unchecked by default, never required
   const [emailConsent, setEmailConsent] = useState(false)
@@ -59,6 +68,10 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
   const formRef = useRef<HTMLFormElement>(null)
 
   function formAction(formData: FormData) {
+    if (emailVal.trim() && !emailField.check.valid) {
+      setState({ status: 'error', message: 'Please check the highlighted fields.', fieldErrors: { email: emailField.check.error || 'A valid email is required' } })
+      return
+    }
     startTransition(async () => {
       formData.set('attribution', getAttributionString())
       const result = await submitInquiry(state, formData)
@@ -138,17 +151,18 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
             <label className={styles.field}>
               <span className={styles.label}>Email Address</span>
               <input
-                className={`${styles.input}${state.fieldErrors?.email ? ` ${styles.inputErr}` : ''}`}
-                aria-invalid={!!state.fieldErrors?.email}
+                className={`${styles.input}${state.fieldErrors?.email || emailField.invalid ? ` ${styles.inputErr}` : ''}`}
                 name="email"
                 type="email"
-                value={emailVal}
-                onChange={e => setEmailVal(e.target.value)}
+                {...emailField.inputProps}
+                aria-invalid={!!state.fieldErrors?.email || emailField.invalid}
                 placeholder="you@email.com"
                 required
                 autoComplete="email"
               />
-              {state.fieldErrors?.email && <em className={styles.err}>{state.fieldErrors.email}</em>}
+              {state.fieldErrors?.email
+                ? <em className={styles.err}>{state.fieldErrors.email}</em>
+                : <EmailHint field={emailField} />}
             </label>
           </div>
 
@@ -246,12 +260,24 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
                 Message {msgRequired ? <span className={styles.req}>*</span> : <span className={styles.optional}>(optional)</span>}
               </span>
               <textarea
-                className={`${styles.input} ${styles.textarea}${state.fieldErrors?.message ? ` ${styles.inputErr}` : ''}`}
+                className={`${styles.input} ${styles.textarea}${!msgTouched && defaultMsg ? ` ${styles.textareaDefault}` : ''}${state.fieldErrors?.message ? ` ${styles.inputErr}` : ''}`}
                 aria-invalid={!!state.fieldErrors?.message}
                 name="message"
                 rows={3}
                 required={msgRequired}
                 placeholder="Tell us about your stone, or the one you're dreaming of…"
+                value={shownMsg}
+                // Prefilled text is a suggestion: the first keystroke replaces it
+                // (the whole default is selected on focus), and leaving the field
+                // empty restores it.
+                onFocus={e => {
+                  if (!msgTouched && defaultMsg) {
+                    const el = e.currentTarget
+                    requestAnimationFrame(() => el.select())
+                  }
+                }}
+                onChange={e => { setMsgTouched(true); setMsgVal(e.target.value) }}
+                onBlur={() => { if (msgTouched && !msgVal.trim()) { setMsgTouched(false); setMsgVal('') } }}
               />
               {state.fieldErrors?.message && <em className={styles.err}>{state.fieldErrors.message}</em>}
             </label>

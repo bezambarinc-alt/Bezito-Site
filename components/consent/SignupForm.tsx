@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from './ConsentFields'
+import EmailHint, { useEmailField } from './EmailHint'
 import styles from './SignupForm.module.css'
 
 /**
@@ -14,7 +15,9 @@ import styles from './SignupForm.module.css'
  * too (needed to match the CRM record; Zoho's API requires an email).
  */
 export default function SignupForm() {
-  const [email, setEmail] = useState('')
+  const emailField = useEmailField()
+  const email = emailField.value
+  const setEmail = emailField.setValue
   const [known, setKnown] = useState(false)
   useEffect(() => {
     try {
@@ -22,7 +25,7 @@ export default function SignupForm() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of client-only storage
       if (e) { setEmail(e); setKnown(true) }
     } catch { /* storage blocked */ }
-  }, [])
+  }, [setEmail])
   const [phone, setPhone] = useState('')
   const [smsConsent, setSmsConsent] = useState(false)
   const [company, setCompany] = useState('') // honeypot
@@ -32,6 +35,7 @@ export default function SignupForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setErr(null)
+    if (!known && !emailField.check.valid) { setErr({ field: 'email', msg: emailField.check.error || 'Please enter a valid email address.' }); return }
     if (!smsConsent) { setErr({ field: 'consent', msg: 'Please check the box to agree to receive texts.' }); return }
     setStatus('loading')
     try {
@@ -64,7 +68,8 @@ export default function SignupForm() {
       <label className={styles.field}>
         <span className={styles.srOnly}>Email address</span>
         <input className={`${styles.input}${err?.field === 'email' ? ` ${styles.inputErr}` : ''}`} type="email" placeholder="Email Address" required
-          value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" aria-invalid={err?.field === 'email'} />
+          {...emailField.inputProps} autoComplete="email" aria-invalid={err?.field === 'email' || emailField.invalid} />
+        <EmailHint field={emailField} />
       </label>
       )}
       <label className={styles.field}>

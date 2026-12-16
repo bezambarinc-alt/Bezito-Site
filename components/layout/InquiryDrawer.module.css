@@ -155,6 +155,8 @@
 .select option { background: var(--ba-white); color: var(--ba-ink); }
 
 .textarea { resize: vertical; min-height: 80px; }
+/* Prefilled, untouched message: muted so it reads as a suggestion */
+.textareaDefault { color: var(--ba-ink-muted); }
 
 .privacy {
   font-family: var(--ba-font-sans);

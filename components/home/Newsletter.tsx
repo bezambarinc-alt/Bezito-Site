@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
+import EmailHint, { useEmailField } from '@/components/consent/EmailHint'
 import styles from './Newsletter.module.css'
 
 /**
@@ -14,13 +15,15 @@ import styles from './Newsletter.module.css'
  */
 export default function Newsletter({ slim = false }: { slim?: boolean }) {
   const pathname = usePathname() ?? '/'
-  const [email, setEmail] = useState('')
+  const emailField = useEmailField()
+  const email = emailField.value
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!email) return
+    if (!emailField.check.valid) { setStatus('error'); setErrorMsg(emailField.check.error || 'Please check this email address.'); return }
     setStatus('loading')
     try {
       const res = await fetch('/api/signup', {
@@ -67,8 +70,8 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
               className={styles.input}
               type="email"
               placeholder="Your email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
+              {...emailField.inputProps}
+              autoComplete="email"
               required
               disabled={status === 'loading'}
               aria-label="Your email"
@@ -78,6 +81,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
             </button>
             {status === 'error' && <p className={styles.errorMsg}>{errorMsg}</p>}
           </form>
+          <div className={styles.hintRow}><EmailHint field={emailField} /></div>
           <p className={styles.disclosure}>
             By joining, you agree to receive marketing emails from Bez Ambar. Unsubscribe anytime.
             See our <a href="/privacy-policy">Privacy Policy</a>. Prefer texts? <Link href="/l/texts">Sign up for texts</Link>.

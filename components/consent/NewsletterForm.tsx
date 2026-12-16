@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
 import ConsentFields from './ConsentFields'
+import EmailHint, { useEmailField } from './EmailHint'
 import styles from './SignupForm.module.css'
 
 /**
@@ -13,7 +14,8 @@ import styles from './SignupForm.module.css'
  */
 export default function NewsletterForm() {
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const emailField = useEmailField()
+  const email = emailField.value
   const [phone, setPhone] = useState('')
   const [emailConsent, setEmailConsent] = useState(false)
   const [smsConsent, setSmsConsent] = useState(false)
@@ -27,6 +29,7 @@ export default function NewsletterForm() {
     setErr(null)
     if (!name.trim()) { setErr({ field: 'name', msg: 'Please enter your name.' }); return }
     if (!email.trim() && !phone.trim()) { setErr({ field: 'email', msg: 'Please enter your email, mobile number, or both.' }); return }
+    if (email.trim() && !emailField.check.valid) { setErr({ field: 'email', msg: emailField.check.error || 'Please check this email address.' }); return }
     if (!emailConsent && !smsConsent) { setErr({ field: 'consent', msg: 'Please choose email, text, or both.' }); return }
     if (emailConsent && !email.trim()) { setErr({ field: 'email', msg: 'Please enter your email address to receive emails.' }); return }
     setStatus('loading')
@@ -66,7 +69,8 @@ export default function NewsletterForm() {
       <label className={styles.field}>
         <span className={styles.srOnly}>Email address</span>
         <input className={`${styles.input}${err?.field === 'email' ? ` ${styles.inputErr}` : ''}`} type="email" placeholder="Email Address"
-          value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" aria-invalid={err?.field === 'email'} />
+          {...emailField.inputProps} autoComplete="email" aria-invalid={err?.field === 'email' || emailField.invalid} />
+        <EmailHint field={emailField} />
       </label>
       <label className={styles.field}>
         <span className={styles.srOnly}>Mobile number (US)</span>
