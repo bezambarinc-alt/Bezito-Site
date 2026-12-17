@@ -312,13 +312,14 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
             </label>
           )}
 
+          {/* ConsentFields temporarily hidden — Tiwsday 2026-12-17
           <ConsentFields
             email={emailConsent}
             sms={smsConsent}
             onEmail={setEmailConsent}
             onSms={setSmsConsent}
             phone={phoneVal}
-          />
+          /> */}
 
           <p className={styles.privacy}>Your enquiry is private and handled directly by Bez&rsquo;s team.</p>
 
