@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname } from 'next/navigation'
 import { useDrawers } from './DrawerContext'
 import { submitInquiry, type InquiryState } from '@/app/actions/inquiry'
-import { track, trackLead, trackSignup } from '@/lib/analytics'
+import { track, trackLead } from '@/lib/analytics'
 import {
   INQUIRY_INTENTS,
   INTENT_HEADINGS,
@@ -59,9 +59,9 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
   const defaultMsg = defaultInquiryMessage(intent, { title: prefill.title, sku: prefill.sku })
   const shownMsg = msgTouched ? msgVal : defaultMsg
 
-  // Optional marketing consent — both unchecked by default, never required
-  const [emailConsent, setEmailConsent] = useState(false)
-  const [smsConsent,   setSmsConsent]   = useState(false)
+  // Optional marketing consent — temporarily disabled 2026-12-17
+  // const [emailConsent, setEmailConsent] = useState(false)
+  // const [smsConsent,   setSmsConsent]   = useState(false)
 
   // Location fields — Authorized Retailers only
   const [countryVal, setCountryVal] = useState('United States')
@@ -88,10 +88,10 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
           sku: prefill.sku,
           page_slug: pathname.slice(1),
         })
-        const smsOk = smsConsent && phoneVal.replace(/\D/g, '').length >= 10
-        if (emailConsent || smsOk) {
-          trackSignup({ method: emailConsent && smsOk ? 'email_sms' : smsOk ? 'sms' : 'email', form: 'inquiry_drawer', page_slug: pathname.slice(1) })
-        }
+        // const smsOk = smsConsent && phoneVal.replace(/\D/g, '').length >= 10
+        // if (emailConsent || smsOk) {
+        //   trackSignup({ method: emailConsent && smsOk ? 'email_sms' : smsOk ? 'sms' : 'email', form: 'inquiry_drawer', page_slug: pathname.slice(1) })
+        // }
       }
       setState(result)
       if (result.status === 'error') {
