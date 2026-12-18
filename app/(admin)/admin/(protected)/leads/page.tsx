@@ -43,7 +43,15 @@ export default async function LeadsPage() {
     <div>
       <div className={adminStyles.pageHeader}>
         <h1 className={adminStyles.pageTitle}>Leads</h1>
-        <span className={adminStyles.syncLink}>failed + pending only — successful leads in Zoho CRM</span>
+        <a
+          href="https://crm.zoho.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={adminStyles.syncLink}
+          style={{ textDecoration: 'none' }}
+        >
+          View all in Zoho CRM →
+        </a>
       </div>
 
       <div className={adminStyles.kpiGrid} style={{ marginBottom: '2rem' }}>
