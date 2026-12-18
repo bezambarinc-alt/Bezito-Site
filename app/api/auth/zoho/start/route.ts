@@ -1,5 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { getSession } from '@/lib/auth'
+import { randomBytes } from 'node:crypto'
+import { requirePrivileged } from '@/lib/auth'
+import { signOAuthState, ZOHO_STATE_COOKIE } from '@/lib/signed-cookie'
+
+const STATE_TTL_SECONDS = 10 * 60
 
 /**
  * GET /api/auth/zoho/start — initiates Zoho OAuth re-authorization.
@@ -14,7 +18,9 @@ import { getSession } from '@/lib/auth'
  *  Then visit /api/auth/zoho/start from the admin.
  */
 export async function GET(request: NextRequest) {
-  const session = await getSession()
+  // Replacing the Zoho refresh token is a privileged write — viewers excluded,
+  // matching the other admin settings routes.
+  const session = await requirePrivileged()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { ZOHO_CLIENT_ID } = process.env
@@ -45,5 +51,24 @@ export async function GET(request: NextRequest) {
   authUrl.searchParams.set('access_type', 'offline')
   authUrl.searchParams.set('prompt', 'consent')
 
-  return NextResponse.redirect(authUrl.toString())
+  // CSRF: random state, echoed back by Zoho and checked against the signed cookie
+  // in the callback. The cookie also binds the admin who started the flow.
+  const state = randomBytes(32).toString('base64url')
+  authUrl.searchParams.set('state', state)
+
+  const res = NextResponse.redirect(authUrl.toString())
+  res.cookies.set(
+    ZOHO_STATE_COOKIE,
+    signOAuthState({ state, sub: session.sub, role: session.role, exp: Date.now() + STATE_TTL_SECONDS * 1000 }),
+    {
+      httpOnly: true,
+      secure: true,
+      // Lax, not Strict: it has to survive Zoho's cross-site top-level redirect
+      // back to the callback.
+      sameSite: 'lax',
+      path: '/api/auth/zoho/callback',
+      maxAge: STATE_TTL_SECONDS,
+    },
+  )
+  return res
 }

@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs'
 import { sql } from '@/lib/db'
 import { checkRateLimit, recordAttempt } from '@/lib/rate-limit'
 import { getGeo } from '@/lib/geo'
+import { signPreviewGrant } from '@/lib/signed-cookie'
 
 type Ctx = { params: Promise<{ slug: string }> }
 
@@ -66,14 +67,17 @@ export async function POST(req: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: 'Invalid access code' }, { status: 401 })
   }
 
-  // Grant access: set preview cookie scoped to this slug path
+  // Grant access: set an HMAC-signed preview cookie scoped to this slug path.
+  // The value is bound to the slug and the current PIN's expiry, so it can't be
+  // forged, moved to another slug, or outlive a PIN rotation. See lib/signed-cookie.ts.
+  const maxAge = 60 * 60 * 24 // 24h
   const res = NextResponse.json({ ok: true })
-  res.cookies.set(`ba_preview_${slug}`, '1', {
+  res.cookies.set(`ba_preview_${slug}`, signPreviewGrant(slug, page!.pin_expires_at!, maxAge), {
     httpOnly: true,
     secure: true,
     sameSite: 'lax',
     path: `/preview/${slug}`,
-    maxAge: 60 * 60 * 24, // 24h
+    maxAge,
   })
   return res
 }

@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { sql } from '@/lib/db'
 import { jwtVerify } from 'jose'
 import { isAdminRole } from '@/lib/roles'
+import { verifyPreviewGrant } from '@/lib/signed-cookie'
 import { TEMPLATES, isValidTemplateId } from '@/app/(public)/jewelry/[category]/[slug]/layouts'
 import { getCategoryLabel } from '@/lib/data/categories'
 import type { SpecItem } from '@/types/blocks'
@@ -92,7 +93,8 @@ export default async function PreviewPage({ params, searchParams }: Ctx) {
     // Revoked or expired → locked, not public. 404 so the slug isn't enumerable.
     if (!pinActive) notFound()
 
-    const granted = jar.get(`ba_preview_${slug}`)?.value === '1'
+    // Signed grant from verify-pin — a hand-made `=1` cookie no longer passes.
+    const granted = verifyPreviewGrant(jar.get(`ba_preview_${slug}`)?.value, slug, page.pin_expires_at!)
     if (!granted) return <PinGate slug={slug} />
   }
 

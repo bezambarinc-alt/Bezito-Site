@@ -29,6 +29,7 @@ export type AuditAction =
   | 'portal.page_request.submitted'
   | 'admin.lead.retry.success'
   | 'admin.lead.retry.failed'
+  | 'admin.zoho.reauthorized'
 
 export async function audit(
   action: AuditAction,

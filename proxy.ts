@@ -43,8 +43,8 @@ const STRICT_CSP = /^\/(admin|portal|preview)(\/|$)/
  *   - Nothing anonymous is rendered. Public copy comes from Zoho CRM and the
  *     admin, both authenticated.
  *   - The two raw-HTML sinks are sanitized already: BlogBody.tsx runs a tag/attr
- *     allowlist that strips on* handlers and javascript:, and Richtext.tsx is
- *     sanitized by the /api/pages write guard before storage.
+ *     allowlist that strips on* handlers and javascript:, and Richtext.tsx runs
+ *     sanitize-html (lib/sanitize-richtext.ts) on every render.
  *   - No public route echoes searchParams into markup, and every JSON-LD block
  *     escapes < before serialising.
  *   - 'unsafe-inline' is scoped to script-src on these routes only; object-src

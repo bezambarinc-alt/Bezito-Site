@@ -112,7 +112,7 @@ export type PullQuoteBlock = {
 
 export type RichtextBlock = {
   type: 'richtext'
-  /** Sanitized by the /api/pages write guard before storage. */
+  /** Untrusted HTML — sanitized at render time by Richtext.tsx (lib/sanitize-richtext.ts). */
   html: string
 }
 
