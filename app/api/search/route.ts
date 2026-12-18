@@ -45,18 +45,16 @@ export async function GET(req: NextRequest) {
   try {
     const rows = await sql<{
       sku: string
+      slug: string
       name: string | null
       category: string | null
-      media: unknown
+      hero_visual: string | null
     }>(
-      `SELECT sku,
-              name,
-              specs->>'category' AS category,
-              media
+      `SELECT sku, slug, name, category, hero_visual
          FROM products
-        WHERE name ILIKE $1
-           OR sku  ILIKE $1
-           OR specs->>'category' ILIKE $1
+        WHERE active = true
+          AND (product_channel IS NULL OR product_channel != 'Trade')
+          AND (name ILIKE $1 OR sku ILIKE $1 OR category ILIKE $1)
         ORDER BY
           (CASE WHEN name ILIKE $2 THEN 0
                 WHEN sku  ILIKE $2 THEN 1
@@ -72,8 +70,8 @@ export async function GET(req: NextRequest) {
         title: r.name ?? r.sku,
         sku: r.sku,
         category,
-        href: `/jewelry/${category}/${r.sku}`,
-        thumb: firstMedia(r.media),
+        href: `/jewelry/${category}/${r.slug ?? r.sku}`,
+        thumb: r.hero_visual ? thumbify(r.hero_visual) : null,
       })
     }
   } catch {
@@ -119,54 +117,6 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ query: q, results: results.slice(0, LIMIT * 2) })
 }
 
-interface MediaEntry {
-  url?: string
-  type?: string
-  label?: string
-}
-
-/**
- * Pull a usable thumbnail URL out of the products.media jsonb.
- *
- * Priority — video stills preferred over editorial photos:
- *  1. Pre-computed Cloudinary poster frame (URL contains f_jpg)  ← still from the video
- *  2. First video URL → synthesize poster via so_0,f_jpg          ← still from the video
- *  3. Editorial image (type === 'image')                          ← last resort, no video
- */
-function firstMedia(media: unknown): string | null {
-  if (!media) return null
-  try {
-    if (Array.isArray(media)) {
-      const items = media as MediaEntry[]
-
-      // 1. Pre-computed poster frame already in media array (Cloudinary so_X,f_jpg transform)
-      const poster = items.find((m) => m.url && m.url.includes('f_jpg'))
-      if (poster?.url) return poster.url
-
-      // 2. Synthesize poster from video URL
-      const vid = items.find((m) => m.type === 'video' && m.url)
-      if (vid?.url) return videoToThumb(vid.url)
-
-      // 3. Fallback: editorial/still image — only if no video exists
-      const img = items.find((m) => m.type === 'image' && m.url)
-      if (img?.url) return thumbify(img.url)
-
-      return null
-    }
-
-    if (typeof media === 'string') return thumbify(media)
-
-    if (typeof media === 'object') {
-      const m = media as Record<string, unknown>
-      const url = (m.hero ?? m.url) as string | undefined
-      if (typeof url === 'string') return thumbify(url)
-    }
-  } catch {
-    return null
-  }
-  return null
-}
-
 /** Add small-size Cloudinary transformation to an existing image URL. */
 function thumbify(url: string): string {
   if (!url.includes('res.cloudinary.com')) return url
@@ -175,18 +125,3 @@ function thumbify(url: string): string {
   return url.replace('/image/upload/', '/image/upload/c_fill,w_144,h_144,f_auto,q_auto/')
 }
 
-/**
- * Convert a Cloudinary video URL to a poster-frame image URL.
- * Uses so_0 (first frame), crops to square thumb.
- */
-function videoToThumb(url: string): string {
-  if (!url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return url
-  // Strip any existing transformation block (between /video/upload/ and the version/path)
-  // Insert our poster transform, swap extension to .jpg
-  return url
-    .replace(
-      /\/video\/upload\/((?:[^/]+,)?)/,
-      '/video/upload/so_0,f_jpg,c_fill,w_144,h_144,q_auto/',
-    )
-    .replace(/\.[a-z0-9]+$/i, '.jpg')
-}
