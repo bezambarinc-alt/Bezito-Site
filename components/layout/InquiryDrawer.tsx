@@ -36,9 +36,15 @@ interface FormProps {
   prefill: InquiryPrefill
   pathname: string
   onClose: () => void
+  /** 'contact_page' when rendered inline on /contact (no drawer chrome). */
+  source?: 'inquiry_drawer' | 'contact_page'
+  /** Hide the Tel/Atelier block (the contact page shows it elsewhere). */
+  hideContactBlock?: boolean
+  /** Label for the button on the success screen. */
+  doneLabel?: string
 }
 
-function InquiryForm({ prefill, pathname, onClose }: FormProps) {
+export function InquiryForm({ prefill, pathname, onClose, source = 'inquiry_drawer', hideContactBlock = false, doneLabel = 'Close' }: FormProps) {
   const [pending, startTransition] = useTransition()
   const [state, setState] = useState<InquiryState>(initialState)
   const [intent, setIntent] = useState<string>(prefill.intent ?? '')
@@ -83,7 +89,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
         firedRef.current = true
         saveProfile({ name: nameVal, email: emailVal, phone: phoneVal })
         trackLead({
-          method: 'inquiry_drawer',
+          method: source,
           intent,
           sku: prefill.sku,
           page_slug: pathname.slice(1),
@@ -124,7 +130,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
       {success ? (
         <div className={styles.success}>
           <p>{state.message}</p>
-          <button className={styles.submit} onClick={onClose}>Close</button>
+          <button className={styles.submit} onClick={onClose}>{doneLabel}</button>
         </div>
       ) : (
         <form
@@ -330,8 +336,8 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
         </form>
       )}
 
-      {/* Contact block — always visible */}
-      <div className={styles.contact}>
+      {/* Contact block — always visible in the drawer */}
+      {!hideContactBlock && <div className={styles.contact}>
         <hr className={styles.contactRule} />
         <div className={styles.contactRow}>
           <span className={styles.contactLabel}>Tel</span>
@@ -343,7 +349,7 @@ function InquiryForm({ prefill, pathname, onClose }: FormProps) {
             611 Wilshire Blvd<br />Los Angeles, CA 90017
           </span>
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
