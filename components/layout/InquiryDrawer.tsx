@@ -327,12 +327,13 @@ export function InquiryForm({ prefill, pathname, onClose, source = 'inquiry_draw
             phone={phoneVal}
           /> */}
 
-          <p className={styles.privacy}>Your enquiry is private and handled directly by Bez&rsquo;s team.</p>
-
-          <button className={styles.submit} type="submit" disabled={pending}>
-            {pending ? 'Sending…' : 'Send Inquiry'}
-          </button>
-          <p className={styles.privacy}>By submitting, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <div className={styles.submitBar}>
+            <p className={styles.privacy}>Your enquiry is private and handled directly by Bez&rsquo;s team.</p>
+            <button className={styles.submit} type="submit" disabled={pending}>
+              {pending ? 'Sending…' : 'Send Inquiry'}
+            </button>
+            <p className={styles.privacy}>By submitting, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          </div>
         </form>
       )}
 

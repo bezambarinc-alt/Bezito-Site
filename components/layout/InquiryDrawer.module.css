@@ -227,4 +227,15 @@
 /* Collapse 2-col to 1-col when drawer fills the viewport */
 @media (max-width: 480px) {
   .formRow { grid-template-columns: 1fr; }
+
+  /* Sticky submit footer — anchors the button to the bottom of the drawer on mobile */
+  .submitBar {
+    position: sticky;
+    bottom: 0;
+    background: var(--ba-white);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--ba-border);
+  }
 }
