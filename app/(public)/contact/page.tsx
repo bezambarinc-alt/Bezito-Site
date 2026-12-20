@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import ContactChannels from '@/components/contact/ContactChannels'
+import ContactInline from '@/components/contact/ContactInline'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
@@ -22,12 +22,11 @@ export default function ContactPage() {
         <div className={styles.splitText}>
           <h1 className={styles.mastheadTitle}>Contact Us</h1>
           <p className={styles.mastheadLede}>
-            Every inquiry is handled personally. Whether you are beginning a commission,
-            inquiring about a piece from the collection, or arranging a private visit — we
-            welcome your message.
+            Every inquiry is handled personally. Text, WhatsApp or call us, or send a
+            message below. We reply within one business day.
           </p>
           <div className={styles.channelsWrap}>
-            <ContactChannels />
+            <ContactInline />
           </div>
         </div>
         <div className={styles.splitMedia}>
