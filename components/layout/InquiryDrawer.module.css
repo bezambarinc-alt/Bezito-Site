@@ -224,18 +224,36 @@
 }
 .contactValue:hover { color: var(--ba-gold); }
 
-/* Collapse 2-col to 1-col when drawer fills the viewport */
+/* Mobile: flex column panel so body scrolls and submit bar stays pinned to bottom */
 @media (max-width: 480px) {
   .formRow { grid-template-columns: 1fr; }
 
-  /* Sticky submit footer — anchors the button to the bottom of the drawer on mobile */
+  /* Panel becomes a flex column; the .body child owns the scroll */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Bar and context never scroll */
+  .bar,
+  .context { flex-shrink: 0; }
+
+  /* Form body is the scroll zone */
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Submit bar is inside .body but sticky to its bottom — always visible */
   .submitBar {
     position: sticky;
     bottom: 0;
     background: var(--ba-white);
     padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-    margin-top: 0.25rem;
+    padding-bottom: env(safe-area-inset-bottom, 0.5rem);
     border-top: 1px solid var(--ba-border);
+    margin-top: 0.5rem;
   }
 }
