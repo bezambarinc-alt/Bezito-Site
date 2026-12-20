@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
+import { markNewsletterSubscribed } from '@/lib/newsletter-popup'
 import EmailHint, { useEmailField } from '@/components/consent/EmailHint'
 import styles from './Newsletter.module.css'
 
@@ -43,6 +44,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
         throw new Error(j.error || 'Request failed')
       }
       setStatus('success')
+      markNewsletterSubscribed()
       trackSignup({ method: 'email', form: 'footer', page_slug: pathname.slice(1) || 'home' })
     } catch (err) {
       setStatus('error')

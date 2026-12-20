@@ -29,7 +29,7 @@ export function track(gaEvent: string, params: Params = {}, opts: TrackOpts = {}
  */
 export function trackSignup(params: {
   method: 'email' | 'sms' | 'email_sms'
-  form: 'footer' | 'newsletter_page' | 'texts_page' | 'inquiry_drawer'
+  form: 'footer' | 'newsletter_page' | 'texts_page' | 'inquiry_drawer' | 'popup'
   page_slug?: string | null
 }) {
   track('sign_up', params, { fb: ['CompleteRegistration', { content_name: params.method }], clarity: `signup_${params.method}` })
