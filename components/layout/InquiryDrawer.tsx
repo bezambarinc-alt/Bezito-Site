@@ -329,28 +329,26 @@ export function InquiryForm({ prefill, pathname, onClose, source = 'inquiry_draw
 
           <div className={styles.submitBar}>
             <p className={styles.privacy}>Your enquiry is private and handled directly by Bez&rsquo;s team.</p>
+            <p className={styles.privacy}>By submitting, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p>
             <button className={styles.submit} type="submit" disabled={pending}>
               {pending ? 'Sending…' : 'Send Inquiry'}
             </button>
-            <p className={styles.privacy}>By submitting, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p>
+            {!hideContactBlock && <div className={styles.contact}>
+              <hr className={styles.contactRule} />
+              <div className={styles.contactRow}>
+                <span className={styles.contactLabel}>Tel</span>
+                <a href="tel:2136299191" className={styles.contactValue}>(213) 629-9191</a>
+              </div>
+              <div className={styles.contactRow}>
+                <span className={styles.contactLabel}>Atelier</span>
+                <span className={styles.contactValue}>
+                  611 Wilshire Blvd<br />Los Angeles, CA 90017
+                </span>
+              </div>
+            </div>}
           </div>
         </form>
       )}
-
-      {/* Contact block — always visible in the drawer */}
-      {!hideContactBlock && <div className={styles.contact}>
-        <hr className={styles.contactRule} />
-        <div className={styles.contactRow}>
-          <span className={styles.contactLabel}>Tel</span>
-          <a href="tel:2136299191" className={styles.contactValue}>(213) 629-9191</a>
-        </div>
-        <div className={styles.contactRow}>
-          <span className={styles.contactLabel}>Atelier</span>
-          <span className={styles.contactValue}>
-            611 Wilshire Blvd<br />Los Angeles, CA 90017
-          </span>
-        </div>
-      </div>}
     </div>
   )
 }
@@ -413,24 +411,26 @@ export default function InquiryDrawer() {
             </button>
           </div>
 
-          {/* Context panel — "Inquiring about <piece>" */}
-          {inquiryPrefill.title && (
-            <div className={styles.context}>
-              <p className={styles.contextLabel}>Inquiring about</p>
-              <p className={styles.contextTitle}>
-                {inquiryPrefill.title}
-                {inquiryPrefill.sku ? ` · ${inquiryPrefill.sku}` : ''}
-              </p>
-            </div>
-          )}
+          <div className={styles.scrollZone}>
+            {/* Context panel — "Inquiring about <piece>" */}
+            {inquiryPrefill.title && (
+              <div className={styles.context}>
+                <p className={styles.contextLabel}>Inquiring about</p>
+                <p className={styles.contextTitle}>
+                  {inquiryPrefill.title}
+                  {inquiryPrefill.sku ? ` · ${inquiryPrefill.sku}` : ''}
+                </p>
+              </div>
+            )}
 
-          {/* Keyed so the form remounts (fresh state) on every open */}
-          <InquiryForm
-            key={openKey}
-            prefill={inquiryPrefill}
-            pathname={pathname ?? ''}
-            onClose={close}
-          />
+            {/* Keyed so the form remounts (fresh state) on every open */}
+            <InquiryForm
+              key={openKey}
+              prefill={inquiryPrefill}
+              pathname={pathname ?? ''}
+              onClose={close}
+            />
+          </div>
         </div>
       </aside>
     </>

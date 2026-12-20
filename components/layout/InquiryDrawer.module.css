@@ -224,29 +224,28 @@
 }
 .contactValue:hover { color: var(--ba-gold); }
 
-/* Mobile: flex column panel so body scrolls and submit bar stays pinned to bottom */
+/* Mobile: flex column panel; context + body scroll together, submit bar stays pinned */
 @media (max-width: 480px) {
   .formRow { grid-template-columns: 1fr; }
 
-  /* Panel becomes a flex column; the .body child owns the scroll */
+  /* Panel becomes a flex column; scrollZone owns the scroll */
   .panel {
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
-  /* Bar and context never scroll */
-  .bar,
-  .context { flex-shrink: 0; }
+  /* Only the close/back bar stays fixed at top */
+  .bar { flex-shrink: 0; }
 
-  /* Form body is the scroll zone */
-  .body {
+  /* Context + form body scroll together */
+  .scrollZone {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
   }
 
-  /* Submit bar is inside .body but sticky to its bottom — always visible */
+  /* Submit bar sticks to the visible bottom of scrollZone */
   .submitBar {
     position: sticky;
     bottom: 0;
@@ -256,4 +255,8 @@
     border-top: 1px solid var(--ba-border);
     margin-top: 0.5rem;
   }
+
+  /* Contact block inside the sticky footer — tighten spacing */
+  .contact { margin-top: 0.75rem; }
+  .contactRow { margin-bottom: 0.4rem; }
 }
