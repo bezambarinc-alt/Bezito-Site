@@ -466,39 +466,6 @@ html:has(main video[autoplay]):not(:has(main[data-page="pdp"])) #baHeader:not([d
   }
 }
 
-/* ── Zoho PageSense popup — Bez Ambar brand overrides ────────────────────── */
-.zpspbt-default-input-box {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--ba-ink) !important;
-  border-radius: 0 !important;
-  padding: 8px 0 !important;
-  font-family: var(--ba-font-sans) !important;
-  font-size: 0.8125rem !important;
-  letter-spacing: 0.03em !important;
-}
-
-.zpspbt-default-input-box::placeholder {
-  color: #9b9b9b !important;
-  opacity: 1 !important;
-}
-
-.zpspbt-default-button {
-  background-color: var(--ba-ink) !important;
-  color: #ffffff !important;
-  border: none !important;
-  border-radius: 0 !important;
-  font-family: var(--ba-font-sans) !important;
-  font-weight: 400 !important;
-  font-size: 0.75rem !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  padding: 10px 20px !important;
-}
-
-.zpspbt-default-button:hover {
-  background-color: #3a3a3a !important;
-}
 
 /* PDP: header solid white, ink text, no transition */
 html:has(main[data-page="pdp"]) #baHeader {

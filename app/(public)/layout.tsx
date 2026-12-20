@@ -10,6 +10,7 @@ import InquiryDrawer from '@/components/layout/InquiryDrawer'
 import ConciergeDrawer from '@/components/layout/ConciergeDrawer'
 import SearchOverlay from '@/components/layout/SearchOverlay'
 import Newsletter from '@/components/home/Newsletter'
+import NewsletterPopup from '@/components/newsletter/NewsletterPopup'
 
 // No getNonce() here, deliberately. Reading the nonce calls headers(), and that
 // one call opts every route under this layout out of static rendering — see the
@@ -117,6 +118,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <ConciergeDrawer />
         <SearchOverlay />
         <CookieConsentBanner />
+        <NewsletterPopup />
       </DrawerProvider>
     </>
   )

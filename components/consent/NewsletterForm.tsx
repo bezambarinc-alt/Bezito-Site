@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { trackSignup } from '@/lib/analytics'
 import { getAttributionString } from '@/lib/attribution'
+import { markNewsletterSubscribed } from '@/lib/newsletter-popup'
 import ConsentFields from './ConsentFields'
 import EmailHint, { useEmailField } from './EmailHint'
 import styles from './SignupForm.module.css'
@@ -43,6 +44,7 @@ export default function NewsletterForm() {
       if (!res.ok) { setErr({ field: j.field, msg: j.error ?? 'Something went wrong. Please try again.' }); setStatus('error'); return }
       setConfirmSent(!!j.confirmSent)
       setStatus('done')
+      if (emailConsent) markNewsletterSubscribed()
       trackSignup({ method: emailConsent && smsConsent ? 'email_sms' : smsConsent ? 'sms' : 'email', form: 'newsletter_page', page_slug: 'newsletter' })
     } catch {
       setErr({ msg: 'Something went wrong. Please try again.' }); setStatus('error')
