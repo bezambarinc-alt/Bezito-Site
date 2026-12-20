@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           the host in the CSP rather than relying on nonce propagation. */}
       <Script
         strategy="lazyOnload"
-        src="https://cdn.pagesense.io/js/bezambarinc657/b68a8dcb9f314cfd85f99b87f9cf95a8.js"
+        src="https://cdn.pagesense.io/js/bezambarinc657/af612deebe1e409fa61ec529046df9f1.js"
       />
 
       {/* GA4 — respects Consent Mode v2 default set in root layout */}
