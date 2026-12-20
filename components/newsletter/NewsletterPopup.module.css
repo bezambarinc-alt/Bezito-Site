@@ -78,6 +78,7 @@
 .field { flex: 1; display: block; }
 
 .input {
+  display: block; /* no inline descender gap: underline sits level with JOIN */
   width: 100%;
   background: transparent;
   border: 0;
