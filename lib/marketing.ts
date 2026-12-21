@@ -315,6 +315,9 @@ export async function createSignup(input: {
   if (wantsEmail && input.email && confirmToken) {
     await confirmEmailConsent(confirmToken)
     await setConfirmEmailStatus(confirmToken, 'skipped: single opt-in')
+    // Keep the proof-of-consent record accurate: this consent was not double opt-in.
+    await sql(`UPDATE marketing_consents SET double_opt_in = false WHERE confirm_token = $1`, [confirmToken])
+      .catch((e) => console.error('[signup] could not record single opt-in:', (e as Error)?.message ?? e))
   }
   return { confirmSent }
 }
