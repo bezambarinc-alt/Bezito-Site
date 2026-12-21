@@ -250,22 +250,24 @@ export async function confirmEmailConsent(confirmToken: string): Promise<'confir
   if (Date.now() - new Date(row.created_at).getTime() > 30 * 864e5) return 'invalid'
 
   await sql(`UPDATE marketing_consents SET confirmed_at = NOW() WHERE id = $1`, [row.id])
-  let crmStatus = 'failed', campaignsStatus = 'skipped'
+  let crmStatus = 'failed'
   try {
     const token = await getZohoToken()
     const fields = crmConsentFields({ email: true, emailText: row.consent_text }, { source: row.source, pageUrl: row.page_url, ip: row.ip })
     const res = await upsertCrmConsent(token, { email: row.email, name: row.name }, fields, { source: row.source, pageUrl: row.page_url })
     crmStatus = res ? 'synced' : 'failed'
-    campaignsStatus = await subscribeConsumer(token, row.email, row.name)
   } catch { /* recorded below */ }
+  // Brevo does not depend on Zoho: a CRM outage must not drop the subscriber.
+  const campaignsStatus = await subscribeConsumer('', row.email, row.name)
   await sql(`UPDATE marketing_consents SET crm_status = $1, campaigns_status = $2 WHERE id = $3`, [crmStatus, campaignsStatus, row.id])
   return 'confirmed'
 }
 
 /**
  * Newsletter / signup-page submission: SMS consent recorded now; email consent
- * double opt-in (confirm link) — except existing CRM Contacts (known customers),
- * whose email consent is applied immediately.
+ * is single opt-in and applied immediately (CRM consent fields + Brevo list).
+ * Double opt-in confirm emails were switched off 2026-12-20 (Tiwsday); the
+ * /newsletter/confirm page still honours any links already sent.
  */
 export async function createSignup(input: {
   name?: string | null
@@ -286,7 +288,7 @@ export async function createSignup(input: {
   await sql(
     `INSERT INTO leads(page_slug, intent, name, email, message, crm_status) VALUES ($1,'newsletter',$2,$3,$4,'pending')`,
     [meta.pageUrl?.replace(/^https?:\/\/[^/]+\/?/, '') || null, input.name ?? null, auditEmail,
-     [sms ? `SMS consent: ${input.phoneE164}` : null, wantsEmail ? 'Email consent: pending confirmation' : null].filter(Boolean).join('\n') || null],
+     [sms ? `SMS consent: ${input.phoneE164}` : null, wantsEmail ? 'Email consent: given (single opt-in)' : null].filter(Boolean).join('\n') || null],
   )
 
   const confirmToken = await recordConsents(
@@ -295,7 +297,7 @@ export async function createSignup(input: {
     meta,
   )
 
-  let confirmSent = false
+  const confirmSent = false // single opt-in: no confirm email is sent
   try {
     const token = await getZohoToken()
     const smsFields = crmConsentFields({ sms, phoneE164: input.phoneE164 }, meta)
@@ -303,26 +305,16 @@ export async function createSignup(input: {
     await sql(`UPDATE leads SET crm_status = $1, crm_id = $2 WHERE id = (SELECT max(id) FROM leads WHERE email = $3 AND intent = 'newsletter')`,
       [person ? 'synced' : 'failed', person?.id ?? null, auditEmail])
 
-    if (wantsEmail && input.email && confirmToken) {
-      if (!person) {
-        await setConfirmEmailStatus(confirmToken, 'skipped: CRM record not created')
-      } else if (person.module === 'Contacts') {
-        // Known customer — apply immediately rather than gating on a confirm email.
-        await confirmEmailConsent(confirmToken)
-        await setConfirmEmailStatus(confirmToken, 'skipped: existing customer, auto-confirmed')
-        confirmSent = false
-      } else {
-        const url = `${input.appUrl}/newsletter/confirm?token=${confirmToken}`
-        const res = await sendConfirmEmail(token, person.id, { email: input.email, name: input.name }, url)
-        await setConfirmEmailStatus(confirmToken, res.detail)
-        confirmSent = res.ok
-      }
-    }
   } catch (e) {
     // consent rows are saved; CRM sync can be retried
-    const msg = String((e as Error)?.message ?? e)
-    console.error('[signup] CRM/confirm step failed:', msg)
-    if (wantsEmail && confirmToken) await setConfirmEmailStatus(confirmToken, `failed: ${msg}`)
+    console.error('[signup] CRM step failed:', String((e as Error)?.message ?? e))
+  }
+
+  // Single opt-in: activate the email consent now (sets confirmed_at, syncs CRM
+  // consent fields, adds to the Brevo signups list). No confirm email is sent.
+  if (wantsEmail && input.email && confirmToken) {
+    await confirmEmailConsent(confirmToken)
+    await setConfirmEmailStatus(confirmToken, 'skipped: single opt-in')
   }
   return { confirmSent }
 }

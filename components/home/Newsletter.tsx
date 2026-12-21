@@ -64,7 +64,7 @@ export default function Newsletter({ slim = false }: { slim?: boolean }) {
         </p>
 
         {status === 'success' ? (
-          <p className={styles.successMsg}>Almost there — please check your inbox to confirm your subscription.</p>
+          <p className={styles.successMsg}>Thank you — you are on the list.</p>
         ) : (
           <>
           <form className={styles.form} onSubmit={handleSubmit}>

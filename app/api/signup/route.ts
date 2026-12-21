@@ -21,7 +21,7 @@ const SOURCES: ConsentSource[] = ['footer_newsletter', 'signup_page', 'newslette
 /**
  * POST /api/signup — footer newsletter, /newsletter page, /l/texts page.
  * Body: { name?, email, phone?, emailConsent, smsConsent, source, pagePath, attribution? }
- * Email consent is double opt-in (confirm link); SMS consent recorded immediately.
+ * Email consent is single opt-in (applied immediately, no confirm email); SMS consent recorded immediately.
  */
 export async function POST(req: NextRequest) {
   if (!isAllowedOrigin(req.headers.get('origin'))) {

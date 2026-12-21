@@ -184,7 +184,7 @@ export default function NewsletterPopup() {
 
       {status === 'success' ? (
         <p id="nl-popup-lede" className={styles.success} role="status">
-          Almost there. Please check your inbox to confirm your subscription.
+          Thank you. You are on the list.
         </p>
       ) : (
         <>
