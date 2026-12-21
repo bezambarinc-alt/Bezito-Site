@@ -25,10 +25,10 @@ import {
  * SMS consent is recorded immediately; no texts are sent until 10DLC is live.
  */
 
-// Brevo list for website newsletter signups: "Consumers - CLEAN - Newsletter
-// Signups (confirmed opt-in)". Consumer email is sent from Brevo, not Zoho
-// Campaigns (Bez, 2026-12-09); signups go straight here (Tiwsday, 2026-12-20).
-export const BREVO_SIGNUPS_LIST_ID = 13
+// Brevo list "Zoho Signups" (id 61) for website newsletter signups. Consumer
+// email is sent from Brevo, not Zoho Campaigns (Bez, 2026-12-09); confirmed
+// signups go straight here (Tiwsday, 2026-12-20).
+export const BREVO_SIGNUPS_LIST_ID = 61
 // Only verified from-address for CRM send_mail (memory: extent-email-campaign 2026-11-24).
 const CRM_FROM = { user_name: 'Bez Ambar', email: 'bezambar@bezambar.com' }
 
