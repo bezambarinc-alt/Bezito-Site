@@ -25,10 +25,10 @@ import {
  * SMS consent is recorded immediately; no texts are sent until 10DLC is live.
  */
 
-// Zoho Campaigns consumer list + required Marketing topic.
-export const CONSUMERS_LISTKEY =
-  '3zad42e1bc4247c19e021d35764e9498aeb4a8b92dd70bfe800b2845bb2bdf4a4d'
-export const MARKETING_TOPIC_ID = '1694590000000049009'
+// Brevo list for website newsletter signups: "Consumers - CLEAN - Newsletter
+// Signups (confirmed opt-in)". Consumer email is sent from Brevo, not Zoho
+// Campaigns (Bez, 2026-12-09); signups go straight here (Tiwsday, 2026-12-20).
+export const BREVO_SIGNUPS_LIST_ID = 13
 // Only verified from-address for CRM send_mail (memory: extent-email-campaign 2026-11-24).
 const CRM_FROM = { user_name: 'Bez Ambar', email: 'bezambar@bezambar.com' }
 
@@ -166,32 +166,41 @@ export async function upsertCrmConsent(
   return rec?.status === 'success' && rec.details?.id ? { module: 'Leads', id: String(rec.details.id), created: true } : null
 }
 
-/** Add a confirmed email subscriber to Zoho Campaigns "Consumers - All" (Marketing topic). */
-export async function subscribeConsumer(token: string, email: string, name?: string | null): Promise<string> {
-  const contactinfo: Record<string, string> = { 'Contact Email': email }
+/**
+ * Add a consenting email subscriber to the Brevo newsletter-signups list.
+ * Creates the contact or updates an existing one (adds the list, keeps other
+ * lists). Clears an earlier unsubscribe: this call only runs on fresh, explicit
+ * consent. Returns a short status for marketing_consents.campaigns_status.
+ * (`_token` is unused; kept so callers holding a Zoho token need no change.)
+ */
+export async function subscribeConsumer(_token: string, email: string, name?: string | null): Promise<string> {
+  const key = process.env.BREVO_API_KEY
+  if (!key) return 'brevo error: BREVO_API_KEY not set'
+  const attributes: Record<string, string> = {}
   const n = name?.trim()
   if (n) {
     const [first, ...rest] = n.split(/\s+/)
-    contactinfo['First Name'] = first
-    if (rest.length) contactinfo['Last Name'] = rest.join(' ')
+    attributes.FIRSTNAME = first
+    if (rest.length) attributes.LASTNAME = rest.join(' ')
   }
   try {
-    const r = await fetch('https://campaigns.zoho.com/api/v1.1/json/listsubscribe', {
+    const r = await fetch('https://api.brevo.com/v3/contacts', {
       method: 'POST',
       signal: AbortSignal.timeout(6000),
-      headers: { Authorization: `Zoho-oauthtoken ${token}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        resfmt: 'JSON',
-        listkey: CONSUMERS_LISTKEY,
-        contactinfo: JSON.stringify(contactinfo),
-        source: 'bezambar.com signup',
-        topic_id: MARKETING_TOPIC_ID,
+      headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        email,
+        attributes,
+        listIds: [BREVO_SIGNUPS_LIST_ID],
+        updateEnabled: true,
+        emailBlacklisted: false,
       }),
     })
-    const j = (await r.json().catch(() => ({}))) as { status?: string; code?: string; message?: string }
-    return j.status === 'success' ? 'subscribed' : `error ${j.code ?? r.status}: ${j.message ?? ''}`.slice(0, 200)
+    if (r.status === 201 || r.status === 204) return 'brevo subscribed'
+    const j = (await r.json().catch(() => ({}))) as { code?: string; message?: string }
+    return `brevo error ${j.code ?? r.status}: ${j.message ?? ''}`.slice(0, 200)
   } catch (e) {
-    return `error ${String((e as Error).message ?? e)}`.slice(0, 200)
+    return `brevo error ${String((e as Error).message ?? e)}`.slice(0, 200)
   }
 }
 
