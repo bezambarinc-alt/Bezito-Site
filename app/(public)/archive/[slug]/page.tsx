@@ -125,7 +125,10 @@ export default async function ArchiveSlugPage({
         <div className={styles.info}>
           <Link href="/archive" className={styles.back}>← The Archive</Link>
 
-          <p className={styles.sku}>{entry.sku}</p>
+          {/* Most titles already lead with the ref ("B2958 — PALFS"); show it separately only when they don't. */}
+          {!entry.title.toLowerCase().startsWith(entry.sku.toLowerCase()) && (
+            <p className={styles.sku}>{entry.sku}</p>
+          )}
           <h1 className={styles.title}>{entry.title}</h1>
 
           {entry.description && (
