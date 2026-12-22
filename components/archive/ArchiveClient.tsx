@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import type { ArchiveEntry } from '@/lib/data/archive-constants'
-import { useDrawers } from '../layout/DrawerContext'
 import { track } from '@/lib/analytics'
 import ArchiveCarousel from './ArchiveCarousel'
 
@@ -17,7 +17,7 @@ interface Props {
 export default function ArchiveClient({
   entries, initialCat, initialShape, initialColor, hideCategoryFilter,
 }: Props) {
-  const { openInquiryDrawer } = useDrawers()
+  const router = useRouter()
 
   const [cat,   setCat]   = useState(initialCat)
   const [shape, setShape] = useState(initialShape)
@@ -46,13 +46,10 @@ export default function ArchiveClient({
           clarity: 'view_piece',
         },
       )
-      openInquiryDrawer({
-        intent: 'A Piece from the Archive',
-        title: entry.title,
-        sku: entry.sku,
-      })
+      // Piece page first (Bez, 2026-12-22); the inquiry drawer opens from there.
+      router.push(`/archive/${entry.slug}`)
     },
-    [openInquiryDrawer],
+    [router],
   )
 
   const filtered = useMemo(

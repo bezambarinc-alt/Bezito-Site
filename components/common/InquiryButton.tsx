@@ -5,6 +5,9 @@ import { useDrawers } from '@/components/layout/DrawerContext'
 interface Props {
   children: React.ReactNode
   intent?: string
+  /** Optional piece context, pre-filled in the drawer. */
+  title?: string
+  sku?: string
   className?: string
 }
 
@@ -14,13 +17,13 @@ interface Props {
  * closing CTAs, editorial links). Accepts any className so callers keep their
  * own styles without needing to become client components themselves.
  */
-export default function InquiryButton({ children, intent = '', className }: Props) {
+export default function InquiryButton({ children, intent = '', title, sku, className }: Props) {
   const { openInquiryDrawer } = useDrawers()
   return (
     <button
       type="button"
       className={className}
-      onClick={() => openInquiryDrawer({ intent })}
+      onClick={() => openInquiryDrawer({ intent, ...(title ? { title } : {}), ...(sku ? { sku } : {}) })}
     >
       {children}
     </button>

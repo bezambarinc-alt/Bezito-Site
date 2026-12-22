@@ -9,6 +9,7 @@ import {
 import { CATEGORY_FILTERS } from '@/lib/data/archive-constants'
 import ArchiveClient from '@/components/archive/ArchiveClient'
 import AtelierBanner from '@/components/common/AtelierBanner'
+import InquiryButton from '@/components/common/InquiryButton'
 import styles from './page.module.css'
 
 export const revalidate = 3600
@@ -139,11 +140,16 @@ export default async function ArchiveSlugPage({
             </ul>
           )}
 
-          <Link href={`/contact?piece=${entry.sku}`} className={styles.cta}>
+          <InquiryButton
+            intent="A Piece from the Archive"
+            title={entry.title}
+            sku={entry.sku}
+            className={styles.cta}
+          >
             Inquire About This Piece
-          </Link>
+          </InquiryButton>
 
-          <Link href="/archive" className={styles.archiveLink}>
+          <Link href={categoryFor(entry.category) ? `/archive/${entry.category}` : '/archive'} className={styles.archiveLink}>
             Browse all {entry.category} in the archive →
           </Link>
         </div>
