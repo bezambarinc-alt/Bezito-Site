@@ -7,7 +7,10 @@
  */
 import 'server-only'
 import { sql } from '@/lib/db'
-import { cldBlogThumb } from '@/lib/cloudinary'
+import { cldUrl, cldBlogThumb } from '@/lib/cloudinary'
+
+/** Hero crop for the full-width detail-page banner (16:9, 1400 px wide). */
+const HERO_TRANSFORM = 'c_fill,ar_16:9,g_auto,w_1400,q_auto,f_auto'
 import type { BlogPost, BlogCard } from './blog-constants'
 
 interface BlogRow {
@@ -36,7 +39,7 @@ function mapRow(r: BlogRow): BlogPost {
     updatedDate: r.updated_date,
     category: r.category,
     excerpt: r.excerpt,
-    heroImage: r.hero_image,
+    heroImage: r.hero_image ? cldUrl(r.hero_image, HERO_TRANSFORM) : null,
     heroVideo: r.hero_video,
     heroImageAlt: r.hero_image_alt,
     author: r.author,
