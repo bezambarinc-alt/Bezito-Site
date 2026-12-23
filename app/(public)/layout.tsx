@@ -31,6 +31,21 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         src="https://cdn.pagesense.io/js/bezambarinc657/af612deebe1e409fa61ec529046df9f1.js"
       />
 
+      {/* Zoho SalesIQ — Atelier Chat. The floating bubble is hidden; chat opens
+          from the Concierge drawer's "Atelier Chat" row (openChat in
+          ConciergeDrawer.tsx). Hosts are allowed in proxy.ts buildCsp(). */}
+      <Script id="zsiq-init" strategy="lazyOnload">{`
+        window.$zoho=window.$zoho||{};
+        $zoho.salesiq=$zoho.salesiq||{ready:function(){
+          try{ $zoho.salesiq.floatbutton.visible('hide'); }catch(e){}
+        }};
+      `}</Script>
+      <Script
+        id="zsiqscript"
+        strategy="lazyOnload"
+        src="https://salesiq.zohopublic.com/widget?wc=siq85c240237042c855f25345f191e9e081f03943a9aa4f00c3c141772ca3305d92"
+      />
+
       {/* GA4 — respects Consent Mode v2 default set in root layout */}
       <Script strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} />
       <Script id="gtag-init" strategy="afterInteractive">{`
