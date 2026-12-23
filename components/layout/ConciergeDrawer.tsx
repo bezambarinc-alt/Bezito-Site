@@ -5,8 +5,8 @@ import { useDrawers } from './DrawerContext'
 import type { InquiryIntent } from '@/lib/data/inquiry-constants'
 import styles from './ConciergeDrawer.module.css'
 
-// Live chat (Zoho SalesIQ) is not installed on the site yet — row hidden until it is (Bez, 2026-12-04).
-const SHOW_ATELIER_CHAT = false
+// Live chat (Zoho SalesIQ) installed 2026-12-23 (Kevin); bubble hidden, chat opens from this row.
+const SHOW_ATELIER_CHAT = true
 
 export default function ConciergeDrawer() {
   const { active, close, openInquiryDrawer } = useDrawers()
@@ -55,7 +55,7 @@ export default function ConciergeDrawer() {
 
           <ul className={styles.list} role="list">
 
-            {/* Atelier Chat — hidden until SalesIQ is installed */}
+            {/* Atelier Chat — opens Zoho SalesIQ */}
             {SHOW_ATELIER_CHAT && (
             <li>
               <button className={styles.row} onClick={openChat}>
