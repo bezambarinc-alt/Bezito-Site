@@ -117,14 +117,14 @@
   width: 100%;
   background: var(--ba-black);
   color: #fff;
-  height: 48px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--ba-font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 0.4em;
   text-transform: uppercase;
 }
 
@@ -136,7 +136,7 @@
   display: grid;
   grid-template-columns: 1fr 300px;
   gap: clamp(2rem, 4vw, 4rem);
-  align-items: stretch;
+  align-items: start;
 }
 
 .previewGrid {
@@ -185,40 +185,42 @@
 
 /* ── Preview sidebar ───────────────────────────────────────── */
 .previewSidebar {
+  position: sticky;
+  top: calc(var(--ba-header-h) + 2rem);
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  background: var(--ba-gold);
+  gap: 2.5rem;
+  background: var(--ba-border-warm);
   padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .sidebarQuote {
   font-family: var(--ba-font-editorial);
-  font-size: 1.1rem;
+  font-size: 1.35rem;
   font-style: italic;
   line-height: 1.65;
-  color: var(--ba-black);
+  color: var(--ba-ink);
   margin: 0;
   padding: 0 0 0 1.25rem;
-  border-left: 2px solid rgba(0, 0, 0, 0.3);
+  border-left: 2px solid var(--ba-gold);
 }
 
 .sidebarNewsletter {
-  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  border-top: 1px solid var(--ba-border-warm);
   padding-top: 1.5rem;
 }
 .sidebarNewsletterHeading {
   font-family: var(--ba-font-sans);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--ba-ink);
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
 }
 .sidebarNewsletterText {
   font-family: var(--ba-font-editorial);
-  font-size: 0.875rem;
+  font-size: 1.05rem;
   line-height: 1.6;
   color: var(--ba-ink-soft);
   margin: 0 0 1rem;
@@ -230,28 +232,25 @@
 }
 .sidebarNewsletterInput {
   font-family: var(--ba-font-sans);
-  font-size: 0.8125rem;
-  padding: 0.6rem 0.875rem;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.875rem;
+  border: 1px solid var(--ba-ink-soft);
   border-radius: var(--ba-radius);
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--ba-white);
   color: var(--ba-ink);
   outline: none;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s;
   width: 100%;
   box-sizing: border-box;
 }
-.sidebarNewsletterInput:focus {
-  border-color: rgba(0, 0, 0, 0.5);
-  background: #fff;
-}
+.sidebarNewsletterInput:focus { border-color: var(--ba-gold); }
 .sidebarNewsletterBtn {
   font-family: var(--ba-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  padding: 0.65rem 1rem;
+  padding: 0.7rem 1rem;
   background: var(--ba-black);
   color: #fff;
   border: none;
@@ -262,32 +261,31 @@
 .sidebarNewsletterBtn:hover { opacity: 0.75; }
 
 .sidebarSocial {
-  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  border-top: 1px solid var(--ba-border-warm);
   padding-top: 1.5rem;
 }
 .sidebarSocialHeading {
   font-family: var(--ba-font-sans);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--ba-ink);
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
 }
 .sidebarSocialLinks {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  flex-direction: row;
+  gap: 1.25rem;
+  align-items: center;
 }
 .sidebarSocialLink {
-  font-family: var(--ba-font-sans);
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--ba-black);
+  color: var(--ba-ink);
   text-decoration: none;
-  transition: opacity 0.2s;
+  line-height: 1;
+  transition: color 0.2s;
 }
-.sidebarSocialLink:hover { opacity: 0.6; }
+.sidebarSocialLink:hover { color: var(--ba-gold); }
 
 /* ── 4. Thin banner ────────────────────────────────────────── */
 .thinBanner {
