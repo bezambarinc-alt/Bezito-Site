@@ -8,7 +8,6 @@ import styles from './page.module.css'
 
 export const revalidate = 3600
 
-/** Grid thumbnails served via cldBlogThumb at 3:2 (900×600). */
 const IMG_W = 900
 const IMG_H = 600
 
@@ -42,7 +41,7 @@ export async function generateMetadata({
   }
 }
 
-function GridCard({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
+function BlogCard({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
   return (
     <Link href={`/blog/${c.slug}`} className={styles.card}>
       {c.heroImage && (
@@ -52,7 +51,7 @@ function GridCard({ c, priority = false }: { c: BlogCard; priority?: boolean }) 
             alt={c.heroImageAlt ?? c.title}
             width={IMG_W}
             height={IMG_H}
-            sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, 350px"
+            sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, (max-width: 1100px) 33vw, 300px"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             priority={priority}
           />
@@ -64,19 +63,60 @@ function GridCard({ c, priority = false }: { c: BlogCard; priority?: boolean }) 
   )
 }
 
+function FilterRow({
+  categories,
+  activeCategory,
+}: {
+  categories: string[]
+  activeCategory?: string
+}) {
+  return (
+    <div className={styles.filterRow}>
+      <Link href="/blog" className={!activeCategory ? styles.filterPillActive : styles.filterPill}>
+        All
+      </Link>
+      {categories.map((cat) => (
+        <Link
+          key={cat}
+          href={`/blog?category=${encodeURIComponent(cat)}`}
+          className={activeCategory === cat ? styles.filterPillActive : styles.filterPill}
+        >
+          {blogCategoryLabel(cat)}
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 export default async function BlogPage({ searchParams }: { searchParams: SearchParams }) {
   const { category, categories } = await resolveCategory(searchParams)
   const cards = await getBlogCards(category)
 
-  // Unfiltered: featured (1) + hero recents (4) + grid (rest)
-  // Filtered: uniform grid, no hero
-  const featured = !category && cards.length > 0 ? cards[0] : undefined
-  const heroRecents = !category ? cards.slice(1, 5) : []
-  const gridCards = !category ? cards.slice(5) : cards
+  // ── Filtered view ──────────────────────────────────────────
+  if (category) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.filteredHeader}>
+          <div className={styles.filteredHeaderInner}>
+            <h1 className={styles.filteredTitle}>{blogCategoryLabel(category)}</h1>
+            <FilterRow categories={categories} activeCategory={category} />
+          </div>
+        </div>
+        <div className={styles.filteredGrid}>
+          {cards.map((c, i) => (
+            <FadeIn key={c.slug} delay={(i % 4) * 0.05}>
+              <BlogCard c={c} priority={i < 4} />
+            </FadeIn>
+          ))}
+        </div>
+      </main>
+    )
+  }
 
-  return (
-    <main className={`${styles.page}${category ? ' ' + styles.pageFiltered : ''}`}>
-      {cards.length === 0 ? (
+  // ── Unfiltered view ────────────────────────────────────────
+  if (cards.length === 0) {
+    return (
+      <main className={styles.page}>
         <div className={styles.emptyWrap}>
           <div className={styles.emptyCard}>
             <p className={styles.emptyHandle}>@bezambarjewelry</p>
@@ -94,125 +134,154 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
             </a>
           </div>
         </div>
-      ) : (
-        <>
-          {/* ── 1. Hero (unfiltered only) ── */}
-          {featured && (
-            <section className={styles.heroSection}>
-              {/* Left: featured post */}
-              <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
-                {featured.heroImage && (
-                  <Image
-                    src={featured.heroImage}
-                    alt={featured.heroImageAlt ?? featured.title}
-                    fill
-                    sizes="(max-width: 860px) 100vw, 62vw"
-                    style={{ objectFit: 'cover' }}
-                    className={styles.heroFeaturedImg}
-                    priority
-                  />
-                )}
-                <div className={styles.heroOverlay}>
-                  <p className={styles.heroOverlayCat}>{blogCategoryLabel(featured.category)}</p>
-                  <h2 className={styles.heroOverlayTitle}>{featured.title}</h2>
-                </div>
-              </Link>
+      </main>
+    )
+  }
 
-              {/* Right: 4 recent posts */}
-              {heroRecents.length > 0 && (
-                <div className={styles.heroRecents}>
-                  {heroRecents.map((c) => (
-                    <Link key={c.slug} href={`/blog/${c.slug}`} className={styles.heroRecentRow}>
-                      {c.heroImage && (
-                        <div className={styles.heroRecentThumb}>
-                          <Image
-                            src={c.heroImage}
-                            alt={c.heroImageAlt ?? c.title}
-                            fill
-                            sizes="90px"
-                            style={{ objectFit: 'cover' }}
-                          />
-                        </div>
-                      )}
-                      <div className={styles.heroRecentBody}>
-                        <p className={styles.heroRecentCat}>{blogCategoryLabel(c.category)}</p>
-                        <p className={styles.heroRecentTitle}>{c.title}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+  const featured = cards[0]
+  const heroRecents = cards.slice(1, 5)
+  const previewCards = cards.slice(5, 11)   // 2-col × 3-row = 6
+  const extendedCards = cards.slice(11, 23) // 4-col × 3-row = 12
 
-          {/* ── 2. Black bar ── */}
-          {featured && (
-            <div className={styles.blackBar} aria-hidden="true">
-              THE JOURNAL
+  return (
+    <main className={styles.page}>
+      {/* ── 1. Hero ── */}
+      {featured && (
+        <section className={styles.heroSection}>
+          <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
+            {featured.heroImage && (
+              <Image
+                src={featured.heroImage}
+                alt={featured.heroImageAlt ?? featured.title}
+                fill
+                sizes="(max-width: 860px) 100vw, 62vw"
+                style={{ objectFit: 'cover' }}
+                className={styles.heroFeaturedImg}
+                priority
+              />
+            )}
+            <div className={styles.heroOverlay}>
+              <p className={styles.heroOverlayCat}>{blogCategoryLabel(featured.category)}</p>
+              <h2 className={styles.heroOverlayTitle}>{featured.title}</h2>
             </div>
-          )}
+          </Link>
 
-          {/* ── 3. Grid + sidebar ── */}
-          <div className={styles.bodyWrap}>
-            <div className={styles.bodyMain}>
-              {category && (
-                <div className={styles.filterHeader}>
-                  <Link href="/blog" className={styles.filterBack}>
-                    ← All articles
-                  </Link>
-                  <h1 className={styles.filterTitle}>{blogCategoryLabel(category)}</h1>
-                </div>
-              )}
-
-              {gridCards.length > 0 && (
-                <div className={styles.grid}>
-                  {gridCards.map((c, i) =>
-                    i < 4 ? (
-                      <div key={c.slug}>
-                        <GridCard c={c} priority={!featured && i === 0} />
-                      </div>
-                    ) : (
-                      <FadeIn key={c.slug} delay={(i % 2) * 0.1}>
-                        <GridCard c={c} />
-                      </FadeIn>
-                    ),
+          {heroRecents.length > 0 && (
+            <div className={styles.heroRecents}>
+              {heroRecents.map((c) => (
+                <Link key={c.slug} href={`/blog/${c.slug}`} className={styles.heroRecentRow}>
+                  {c.heroImage && (
+                    <div className={styles.heroRecentThumb}>
+                      <Image
+                        src={c.heroImage}
+                        alt={c.heroImageAlt ?? c.title}
+                        fill
+                        sizes="64px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    </div>
                   )}
-                </div>
-              )}
+                  <div className={styles.heroRecentBody}>
+                    <p className={styles.heroRecentTitle}>{c.title}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── 2. Black bar ── */}
+      <div className={styles.blackBar} aria-hidden="true">
+        THE JOURNAL
+      </div>
+
+      {/* ── 3. Preview: 2-col × 3-row + sidebar ── */}
+      {previewCards.length > 0 && (
+        <section className={styles.previewSection}>
+          <div className={styles.previewGrid}>
+            {previewCards.map((c, i) => (
+              <BlogCard key={c.slug} c={c} priority={i < 2} />
+            ))}
+          </div>
+
+          <aside className={styles.previewSidebar}>
+            <blockquote className={styles.sidebarQuote}>
+              &ldquo;Every piece begins with a conversation.&rdquo;
+            </blockquote>
+
+            <div className={styles.sidebarNewsletter}>
+              <p className={styles.sidebarNewsletterHeading}>The Atelier Letter</p>
+              <p className={styles.sidebarNewsletterText}>
+                New collections, behind-the-scenes process, and notes from Bez — delivered to your
+                inbox.
+              </p>
+              <form className={styles.sidebarNewsletterForm} action="/api/subscribe" method="POST">
+                <input
+                  className={styles.sidebarNewsletterInput}
+                  type="email"
+                  name="email"
+                  placeholder="Your email"
+                  required
+                />
+                <button className={styles.sidebarNewsletterBtn} type="submit">
+                  Subscribe
+                </button>
+              </form>
             </div>
 
-            {/* Sidebar */}
-            <aside className={styles.sidebar}>
-              <p className={styles.sidebarHeading}>Browse Topics</p>
-              <nav className={styles.sidebarTopics}>
-                <Link
-                  href="/blog"
-                  className={!category ? styles.sidebarTopicActive : styles.sidebarTopic}
+            <div className={styles.sidebarSocial}>
+              <p className={styles.sidebarSocialHeading}>Follow the Atelier</p>
+              <div className={styles.sidebarSocialLinks}>
+                <a
+                  href="https://www.instagram.com/bezambarjewelry/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.sidebarSocialLink}
                 >
-                  All Articles
-                </Link>
-                {categories.map((cat) => (
-                  <Link
-                    key={cat}
-                    href={`/blog?category=${encodeURIComponent(cat)}`}
-                    className={category === cat ? styles.sidebarTopicActive : styles.sidebarTopic}
-                  >
-                    {blogCategoryLabel(cat)}
-                  </Link>
-                ))}
-              </nav>
-
-              <div className={styles.sidebarCta}>
-                <p className={styles.sidebarCtaText}>
-                  Every piece begins with a conversation.
-                </p>
-                <Link href="/contact" className={styles.sidebarCtaLink}>
-                  Commission a Piece →
-                </Link>
+                  Instagram
+                </a>
+                <a
+                  href="https://www.facebook.com/BezAmbarJewelry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.sidebarSocialLink}
+                >
+                  Facebook
+                </a>
+                <a
+                  href="https://www.pinterest.com/bezambarinc/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.sidebarSocialLink}
+                >
+                  Pinterest
+                </a>
               </div>
-            </aside>
-          </div>
-        </>
+            </div>
+          </aside>
+        </section>
+      )}
+
+      {/* ── 4. Thin banner ── */}
+      <div className={styles.thinBanner}>
+        <span className={styles.thinBannerText}>BEZ AMBAR</span>
+      </div>
+
+      {/* ── 5. Filter row ── */}
+      <div className={styles.filterSection}>
+        <FilterRow categories={categories} activeCategory={undefined} />
+      </div>
+
+      {/* ── 6. Extended grid: 4-col × 3-row, 12 cards ── */}
+      {extendedCards.length > 0 && (
+        <section className={styles.extendedSection}>
+          {extendedCards.map((c, i) => (
+            <FadeIn key={c.slug} delay={(i % 4) * 0.05}>
+              <BlogCard c={c} />
+            </FadeIn>
+          ))}
+        </section>
       )}
     </main>
   )
