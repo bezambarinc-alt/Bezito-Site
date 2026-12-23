@@ -34,11 +34,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {/* Zoho SalesIQ — Atelier Chat. The floating bubble is hidden; chat opens
           from the Concierge drawer's "Atelier Chat" row (openChat in
           ConciergeDrawer.tsx). Hosts are allowed in proxy.ts buildCsp(). */}
-      <Script id="zsiq-init" strategy="lazyOnload">{`
+      <Script id="zsiq-init" strategy="afterInteractive">{`
         window.$zoho=window.$zoho||{};
-        $zoho.salesiq=$zoho.salesiq||{ready:function(){
-          try{ $zoho.salesiq.floatbutton.visible('hide'); }catch(e){}
-        }};
+        $zoho.salesiq=$zoho.salesiq||{};
+        $zoho.salesiq.ready=function(){
+          try{
+            $zoho.salesiq.floatbutton.visible('hide');
+            // Re-hide the bubble when a visitor closes the chat window.
+            $zoho.salesiq.floatwindow.onclose(function(){ $zoho.salesiq.floatbutton.visible('hide'); });
+          }catch(e){}
+        };
       `}</Script>
       <Script
         id="zsiqscript"
