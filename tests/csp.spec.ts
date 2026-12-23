@@ -26,7 +26,6 @@ const STATIC_ROUTES = [
   '/privacy-policy',
   '/ring-size-chart',
   '/about-bez-ambar',
-  '/cuts',
   '/diamond-education',
   '/contact',
   '/journal',

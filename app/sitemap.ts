@@ -17,7 +17,6 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/',                      priority: 1.0, freq: 'weekly'  },
   { path: '/about-bez-ambar',       priority: 0.8, freq: 'monthly' },
   { path: '/elysian-cut',           priority: 0.8, freq: 'monthly' },
-  { path: '/cuts',                  priority: 0.8, freq: 'monthly' },
   { path: '/archive',               priority: 0.75, freq: 'monthly' },
   { path: '/journal',               priority: 0.7, freq: 'weekly'  },
   { path: '/blog',                  priority: 0.7, freq: 'weekly'  },

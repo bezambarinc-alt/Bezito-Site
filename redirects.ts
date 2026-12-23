@@ -51,6 +51,8 @@ export const REDIRECTS: Redirect[] = [
     { source: '/our-story', destination: '/about-bez-ambar', permanent: true },
     { source: '/our-story/', destination: '/about-bez-ambar', permanent: true },
     { source: '/about', destination: '/about-bez-ambar', permanent: true },
+    // /cuts retired 2026-12-22 (Kevin): the About timeline covers every cut.
+    { source: '/cuts', destination: '/about-bez-ambar', permanent: true },
     { source: '/about/', destination: '/about-bez-ambar', permanent: true },
     { source: '/bez-ambar-jewelry-design-videos-2', destination: '/archive', permanent: true },
     { source: '/bez-ambar-jewelry-design-videos-2/', destination: '/archive', permanent: true },
@@ -1221,8 +1223,8 @@ export const REDIRECTS: Redirect[] = [
     { source: '/ruby-gemstone-heart-pendant/', destination: '/jewelry/pendants', permanent: true },
     { source: '/category/engagement-rings', destination: '/jewelry/rings', permanent: true },
     { source: '/category/engagement-rings/', destination: '/jewelry/rings', permanent: true },
-    { source: '/category/quadrillion/page/2', destination: '/cuts', permanent: true },
-    { source: '/category/quadrillion/page/2/', destination: '/cuts', permanent: true },
+    { source: '/category/quadrillion/page/2', destination: '/about-bez-ambar', permanent: true },
+    { source: '/category/quadrillion/page/2/', destination: '/about-bez-ambar', permanent: true },
     { source: '/archived-jewelry', destination: '/archive', permanent: true },
     { source: '/archived-jewelry/', destination: '/archive', permanent: true },
 

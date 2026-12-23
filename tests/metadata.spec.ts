@@ -23,7 +23,6 @@ const TEMPLATED = [
   '/contact',
   '/jewelry',
   '/jewelry/rings',
-  '/cuts',
   '/terms',
   '/warranty',
   '/privacy-policy',
