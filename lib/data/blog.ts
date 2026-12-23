@@ -24,6 +24,7 @@ interface BlogRow {
   schema_type: string | null
   schema_faq: boolean
   body: string
+  related_skus: string[] | null
 }
 
 function mapRow(r: BlogRow): BlogPost {
@@ -42,18 +43,22 @@ function mapRow(r: BlogRow): BlogPost {
     schemaType: r.schema_type,
     schemaFaq: r.schema_faq,
     body: r.body,
+    relatedSkus: r.related_skus ?? [],
   }
 }
 
-/** All live posts as lightweight cards for the index (no body). */
-export async function getBlogCards(): Promise<BlogCard[]> {
-  const rows = await sql<Omit<BlogRow, 'body'>>(
+/** Live posts as lightweight cards for the index (no body).
+ *  Pass a category slug to filter to that category. */
+export async function getBlogCards(category?: string): Promise<BlogCard[]> {
+  const rows = await sql<Omit<BlogRow, 'body' | 'related_skus'>>(
     `SELECT slug, title, date, updated_date, category, excerpt,
             hero_image, hero_video, hero_image_alt, author, status,
             schema_type, schema_faq
        FROM blog_posts
       WHERE status = 'live'
+        ${category ? 'AND category = $1' : ''}
       ORDER BY date DESC, display_order ASC`,
+    category ? [category] : [],
   )
   return rows.map(r => ({
     slug: r.slug,
@@ -71,13 +76,21 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
   const rows = await sql<BlogRow>(
     `SELECT slug, title, date, updated_date, category, excerpt,
             hero_image, hero_video, hero_image_alt, author, status,
-            schema_type, schema_faq, body
+            schema_type, schema_faq, body, related_skus
        FROM blog_posts
       WHERE slug = $1 AND status = 'live'
       LIMIT 1`,
     [slug],
   )
   return rows[0] ? mapRow(rows[0]) : null
+}
+
+/** Distinct categories that have at least one live post — for filter chips. */
+export async function getBlogCategories(): Promise<string[]> {
+  const rows = await sql<{ category: string }>(
+    `SELECT DISTINCT category FROM blog_posts WHERE status = 'live' ORDER BY category ASC`,
+  )
+  return rows.map(r => r.category)
 }
 
 /** All live slugs — for generateStaticParams. */

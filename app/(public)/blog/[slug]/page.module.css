@@ -65,14 +65,20 @@
   margin: clamp(1rem, 3vw, 2rem) auto clamp(2rem, 5vw, 3.5rem);
   padding: 0 1rem;
 }
+/* Images: natural ratio, never CSS-cropped (all heroes are Cloudinary 16:9
+   smart crops already). Video keeps a reserved 16:9 box so the layout
+   doesn't jump while it loads. */
 .heroMedia img,
 .heroMedia video {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
   display: block;
   border-radius: 2px;
   box-shadow: 0 24px 60px -28px rgba(20, 16, 10, 0.5);
+}
+.heroMedia img { height: auto; }
+.heroMedia video {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 .heroVideo video { background: var(--ba-ink); }
 
@@ -102,6 +108,59 @@
   text-align: center;
   margin-top: 0.75rem;
   letter-spacing: 0.02em;
+}
+
+/* Pieces in This Story — linked products, same rail as the related grid. */
+.pieces {
+  max-width: 1100px;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+  padding: 0 clamp(1.25rem, 5vw, 2rem);
+}
+.piecesTitle {
+  font-family: var(--ba-font-sans);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  color: var(--ba-ink);
+  text-align: center;
+  margin: 0 0 2.5rem;
+}
+.piecesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+  justify-content: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+.pieceCard {
+  display: block;
+  text-decoration: none;
+  color: var(--ba-ink);
+}
+.pieceImg {
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ba-border-warm, #efe8df);
+  margin-bottom: 0.85rem;
+}
+.pieceImg img {
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pieceCard:hover .pieceImg img { transform: scale(1.04); }
+.pieceName {
+  font-family: var(--ba-font-sans);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: center;
+  margin: 0;
+  transition: color 0.2s;
+}
+.pieceCard:hover .pieceName { color: var(--ba-gold); }
+
+@media (max-width: 600px) {
+  .piecesGrid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* CTA box */
@@ -138,7 +197,6 @@
   color: var(--ba-ink);
 }
 .relatedImg {
-  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 2px;
   background: var(--ba-border-warm, #efe8df);
@@ -146,8 +204,7 @@
 }
 .relatedImg img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }

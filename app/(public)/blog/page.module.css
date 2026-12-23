@@ -51,6 +51,34 @@
   margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
 }
 
+/* ---- Category filter -------------------------------------------------- */
+.filters {
+  max-width: 1040px;
+  margin: 0 auto clamp(2rem, 4vw, 3rem);
+  padding: 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.6rem;
+}
+.filter,
+.filterActive {
+  font-family: var(--ba-font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 0.45rem 0 0.35rem;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.filter { color: var(--ba-ink-soft); }
+.filter:hover,
+.filter:focus-visible { color: var(--ba-ink); border-bottom-color: var(--ba-border-warm, #eee5d9); }
+.filterActive { color: var(--ba-ink); border-bottom-color: var(--ba-gold); }
+
 /* ---- Content rail ----------------------------------------------------- */
 .content {
   max-width: 1040px;
@@ -68,9 +96,10 @@
   color: var(--ba-ink);
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
+/* Natural ratio — no CSS crop. Images arrive pre-cropped by Cloudinary
+   (c_fill,ar_16:9,g_auto), so the box is whatever the image is. */
 .featureMedia {
   position: relative;
-  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 2px;
   background: var(--ba-border-warm, #efe8df);
@@ -78,8 +107,7 @@
 }
 .featureMedia img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -163,7 +191,6 @@
   color: var(--ba-ink);
 }
 .cardImg {
-  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 2px;
   background: var(--ba-border-warm, #efe8df);
@@ -171,8 +198,7 @@
 }
 .cardImg img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -263,4 +289,13 @@
 }
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr; }
+  /* 13 chips would wrap into a tall block — scroll them in one row instead. */
+  .filters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filters::-webkit-scrollbar { display: none; }
 }

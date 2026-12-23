@@ -1,18 +1,48 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { getBlogCards } from '@/lib/data/blog'
-import { blogCategoryLabel } from '@/lib/data/blog-constants'
+import { getBlogCards, getBlogCategories } from '@/lib/data/blog'
+import { blogCategoryLabel, type BlogCard } from '@/lib/data/blog-constants'
 import FadeIn from '@/components/common/FadeIn'
 import styles from './page.module.css'
 
-export const metadata: Metadata = {
-  title: 'The Journal',
-  description:
-    'Stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.',
+export const revalidate = 3600
+
+/** Hero images are stored as Cloudinary c_fill,ar_16:9,w_1400 smart crops,
+ *  so the intrinsic size is 1400×788. CSS shows them at natural ratio. */
+const IMG_W = 1400
+const IMG_H = 788
+
+const DESCRIPTION =
+  'Stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.'
+
+type SearchParams = Promise<{ category?: string | string[] }>
+
+/** Only accept a category that actually has live posts; anything else = All. */
+async function resolveCategory(searchParams: SearchParams) {
+  const { category: raw } = await searchParams
+  const requested = Array.isArray(raw) ? raw[0] : raw
+  const categories = await getBlogCategories()
+  const category = requested && categories.includes(requested) ? requested : undefined
+  return { category, categories }
 }
 
-export const revalidate = 3600
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}): Promise<Metadata> {
+  const { category } = await resolveCategory(searchParams)
+  if (!category) {
+    return { title: 'The Journal', description: DESCRIPTION, alternates: { canonical: '/blog' } }
+  }
+  const label = blogCategoryLabel(category)
+  return {
+    title: `${label} — The Journal`,
+    description: `${label}: stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.`,
+    alternates: { canonical: `/blog?category=${encodeURIComponent(category)}` },
+  }
+}
 
 function fmtDate(d: string) {
   try {
@@ -26,9 +56,36 @@ function fmtDate(d: string) {
   }
 }
 
-export default async function BlogPage() {
-  const cards = await getBlogCards()
-  const [featured, ...rest] = cards
+function Card({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
+  return (
+    <Link href={`/blog/${c.slug}`} className={styles.card}>
+      {c.heroImage && (
+        <div className={styles.cardImg}>
+          <Image
+            src={c.heroImage}
+            alt={c.heroImageAlt ?? c.title}
+            width={IMG_W}
+            height={IMG_H}
+            sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 340px"
+            style={{ width: '100%', height: 'auto' }}
+            priority={priority}
+          />
+        </div>
+      )}
+      <p className={styles.cardCat}>{blogCategoryLabel(c.category)}</p>
+      <h3 className={styles.cardTitle}>{c.title}</h3>
+      <p className={styles.cardExcerpt}>{c.excerpt}</p>
+      <p className={styles.cardDate}>{fmtDate(c.date)}</p>
+    </Link>
+  )
+}
+
+export default async function BlogPage({ searchParams }: { searchParams: SearchParams }) {
+  const { category, categories } = await resolveCategory(searchParams)
+  const cards = await getBlogCards(category)
+  // Featured + grid split only on the unfiltered view; a filtered view is a uniform grid.
+  const featured = category ? undefined : cards[0]
+  const rest = category ? cards : cards.slice(1)
 
   return (
     <main className={styles.page}>
@@ -41,6 +98,28 @@ export default async function BlogPage() {
         </p>
         <span className={styles.mastheadRule} aria-hidden="true" />
       </header>
+
+      {categories.length > 1 && (
+        <nav className={styles.filters} aria-label="Journal categories">
+          <Link
+            href="/blog"
+            className={!category ? styles.filterActive : styles.filter}
+            aria-current={!category ? 'page' : undefined}
+          >
+            All
+          </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat}
+              href={`/blog?category=${encodeURIComponent(cat)}`}
+              className={category === cat ? styles.filterActive : styles.filter}
+              aria-current={category === cat ? 'page' : undefined}
+            >
+              {blogCategoryLabel(cat)}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {cards.length === 0 ? (
         <div className={styles.emptyWrap}>
@@ -62,7 +141,6 @@ export default async function BlogPage() {
         </div>
       ) : (
         <div className={styles.content}>
-          {/* Featured lead post — large, editorial */}
           {/* Not wrapped in FadeIn: above the fold, holds the LCP image. */}
           {featured && (
             <Link href={`/blog/${featured.slug}`} className={styles.feature}>
@@ -71,8 +149,8 @@ export default async function BlogPage() {
                   <Image
                     src={featured.heroImage}
                     alt={featured.heroImageAlt ?? featured.title}
-                    width={900}
-                    height={600}
+                    width={IMG_W}
+                    height={IMG_H}
                     sizes="(max-width: 900px) 100vw, 55vw"
                     style={{ width: '100%', height: 'auto' }}
                     priority
@@ -95,32 +173,24 @@ export default async function BlogPage() {
             </Link>
           )}
 
-          {rest.length > 0 && <div className={styles.gridRule} aria-hidden="true" />}
+          {featured && rest.length > 0 && (
+            <div className={styles.gridRule} aria-hidden="true" />
+          )}
 
           {/* Card grid */}
           <div className={styles.grid}>
-            {rest.map((c, i) => (
-              <FadeIn key={c.slug} delay={(i % 3) * 0.1}>
-                <Link href={`/blog/${c.slug}`} className={styles.card}>
-                  <div className={styles.cardImg}>
-                    {c.heroImage && (
-                      <Image
-                        src={c.heroImage}
-                        alt={c.heroImageAlt ?? c.title}
-                        width={600}
-                        height={400}
-                        sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw"
-                        style={{ width: '100%', height: 'auto' }}
-                      />
-                    )}
-                  </div>
-                  <p className={styles.cardCat}>{blogCategoryLabel(c.category)}</p>
-                  <h3 className={styles.cardTitle}>{c.title}</h3>
-                  <p className={styles.cardExcerpt}>{c.excerpt}</p>
-                  <p className={styles.cardDate}>{fmtDate(c.date)}</p>
-                </Link>
-              </FadeIn>
-            ))}
+            {rest.map((c, i) =>
+              // Filtered view: the first row is above the fold — skip FadeIn there.
+              !featured && i < 3 ? (
+                <div key={c.slug}>
+                  <Card c={c} priority={i === 0} />
+                </div>
+              ) : (
+                <FadeIn key={c.slug} delay={(i % 3) * 0.1}>
+                  <Card c={c} />
+                </FadeIn>
+              ),
+            )}
           </div>
         </div>
       )}

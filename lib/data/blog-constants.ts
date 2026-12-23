@@ -19,6 +19,8 @@ export interface BlogPost {
   schemaType: string | null
   schemaFaq: boolean
   body: string
+  /** Product SKUs shown in "Pieces in This Story". Empty when unset. */
+  relatedSkus: string[]
 }
 
 /** Lightweight card (index grid) — no body. */

@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getBlogPost, getBlogCards, getBlogSlugs } from '@/lib/data/blog'
 import { blogCategoryLabel } from '@/lib/data/blog-constants'
+import { getRelatedProducts } from '@/lib/queries'
+import { parseProductName } from '@/lib/product-name'
 import BlogBody from '@/components/blog/BlogBody'
 import CommissionCta from '@/components/blog/CommissionCta'
 import FadeIn from '@/components/common/FadeIn'
@@ -14,6 +16,10 @@ export const revalidate = 3600
 /** JSON-LD is not resolved against metadataBase, so it needs absolute URLs.
  *  Must match metadataBase in app/layout.tsx. */
 const SITE = 'https://www.bezambar.com'
+
+/** Hero images are stored as Cloudinary c_fill,ar_16:9,w_1400 smart crops. */
+const IMG_W = 1400
+const IMG_H = 788
 
 export async function generateStaticParams() {
   try {
@@ -154,6 +160,11 @@ export default async function BlogPost({
     ...cards.filter((c) => c.slug !== post.slug && c.category !== post.category),
   ].slice(0, 3)
 
+  // "Pieces in This Story" — products linked via blog_posts.related_skus.
+  const pieces = post.relatedSkus.length
+    ? await getRelatedProducts(post.relatedSkus, '')
+    : []
+
   const ld = (obj: object) => JSON.stringify(obj).replace(/</g, '\\u003c')
 
   return (
@@ -195,8 +206,8 @@ export default async function BlogPost({
             <Image
               src={post.heroImage}
               alt={post.heroImageAlt ?? post.title}
-              width={1200}
-              height={680}
+              width={IMG_W}
+              height={IMG_H}
               sizes="(max-width: 1040px) 100vw, 1040px"
               style={{ width: '100%', height: 'auto' }}
               priority
@@ -207,6 +218,38 @@ export default async function BlogPost({
         <FadeIn className={styles.content} delay={0.1}>
           <BlogBody markdown={post.body} />
         </FadeIn>
+
+        {pieces.length > 0 && (
+          <section className={styles.pieces}>
+            <h2 className={styles.piecesTitle}>Pieces in This Story</h2>
+            <div className={styles.piecesGrid}>
+              {pieces.map((p) => {
+                const name = parseProductName(p.name).title
+                return (
+                  <Link
+                    key={p.slug}
+                    href={`/jewelry/${p.category || 'jewelry'}/${p.slug}`}
+                    className={styles.pieceCard}
+                  >
+                    <div className={styles.pieceImg}>
+                      {p.heroPosterUrl && (
+                        <Image
+                          src={p.heroPosterUrl}
+                          alt={name}
+                          width={400}
+                          height={400}
+                          sizes="(max-width: 600px) 50vw, 25vw"
+                          style={{ width: '100%', height: 'auto' }}
+                        />
+                      )}
+                    </div>
+                    <p className={styles.pieceName}>{name}</p>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
 
         <FadeIn className={styles.cta} delay={0.1}>
           <CommissionCta />
@@ -224,9 +267,9 @@ export default async function BlogPost({
                         <Image
                           src={c.heroImage}
                           alt={c.heroImageAlt ?? c.title}
-                          width={400}
-                          height={260}
-                          sizes="(max-width: 720px) 100vw, 33vw"
+                          width={IMG_W}
+                          height={IMG_H}
+                          sizes="(max-width: 720px) 100vw, 360px"
                           style={{ width: '100%', height: 'auto' }}
                         />
                       )}
