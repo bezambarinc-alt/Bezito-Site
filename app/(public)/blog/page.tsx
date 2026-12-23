@@ -8,7 +8,7 @@ import styles from './page.module.css'
 
 export const revalidate = 3600
 
-/** Thumbnails are served via cldBlogThumb at 3:2 (900×600). */
+/** Grid thumbnails served via cldBlogThumb at 3:2 (900×600). */
 const IMG_W = 900
 const IMG_H = 600
 
@@ -17,7 +17,6 @@ const DESCRIPTION =
 
 type SearchParams = Promise<{ category?: string | string[] }>
 
-/** Only accept a category that actually has live posts; anything else = All. */
 async function resolveCategory(searchParams: SearchParams) {
   const { category: raw } = await searchParams
   const requested = Array.isArray(raw) ? raw[0] : raw
@@ -43,19 +42,7 @@ export async function generateMetadata({
   }
 }
 
-function fmtDate(d: string) {
-  try {
-    return new Date(d).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  } catch {
-    return d
-  }
-}
-
-function Card({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
+function GridCard({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
   return (
     <Link href={`/blog/${c.slug}`} className={styles.card}>
       {c.heroImage && (
@@ -65,16 +52,14 @@ function Card({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
             alt={c.heroImageAlt ?? c.title}
             width={IMG_W}
             height={IMG_H}
-            sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 340px"
-            style={{ width: '100%', height: 'auto' }}
+            sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, 350px"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             priority={priority}
           />
         </div>
       )}
       <p className={styles.cardCat}>{blogCategoryLabel(c.category)}</p>
       <h3 className={styles.cardTitle}>{c.title}</h3>
-      <p className={styles.cardExcerpt}>{c.excerpt}</p>
-      <p className={styles.cardDate}>{fmtDate(c.date)}</p>
     </Link>
   )
 }
@@ -82,51 +67,22 @@ function Card({ c, priority = false }: { c: BlogCard; priority?: boolean }) {
 export default async function BlogPage({ searchParams }: { searchParams: SearchParams }) {
   const { category, categories } = await resolveCategory(searchParams)
   const cards = await getBlogCards(category)
-  // Featured + grid split only on the unfiltered view; a filtered view is a uniform grid.
-  const featured = category ? undefined : cards[0]
-  const rest = category ? cards : cards.slice(1)
+
+  // Unfiltered: featured (1) + hero recents (4) + grid (rest)
+  // Filtered: uniform grid, no hero
+  const featured = !category && cards.length > 0 ? cards[0] : undefined
+  const heroRecents = !category ? cards.slice(1, 5) : []
+  const gridCards = !category ? cards.slice(5) : cards
 
   return (
-    <main className={styles.page}>
-      {/* Editorial masthead — light, works under the ink header */}
-      <header className={styles.masthead}>
-        <p className={styles.eyebrow}>From the Atelier</p>
-        <h1 className={styles.title}>The Journal</h1>
-        <p className={styles.intro}>
-          Notes on diamonds, design, and the craft — from the Los Angeles bench.
-        </p>
-        <span className={styles.mastheadRule} aria-hidden="true" />
-      </header>
-
-      {categories.length > 1 && (
-        <nav className={styles.filters} aria-label="Journal categories">
-          <Link
-            href="/blog"
-            className={!category ? styles.filterActive : styles.filter}
-            aria-current={!category ? 'page' : undefined}
-          >
-            All
-          </Link>
-          {categories.map((cat) => (
-            <Link
-              key={cat}
-              href={`/blog?category=${encodeURIComponent(cat)}`}
-              className={category === cat ? styles.filterActive : styles.filter}
-              aria-current={category === cat ? 'page' : undefined}
-            >
-              {blogCategoryLabel(cat)}
-            </Link>
-          ))}
-        </nav>
-      )}
-
+    <main className={`${styles.page}${category ? ' ' + styles.pageFiltered : ''}`}>
       {cards.length === 0 ? (
         <div className={styles.emptyWrap}>
           <div className={styles.emptyCard}>
             <p className={styles.emptyHandle}>@bezambarjewelry</p>
             <p className={styles.emptyDesc}>
-              Follow the atelier on Instagram for new pieces, process shots, and
-              notes from the bench.
+              Follow the atelier on Instagram for new pieces, process shots, and notes from the
+              bench.
             </p>
             <a
               href="https://www.instagram.com/bezambarjewelry/"
@@ -139,59 +95,124 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
           </div>
         </div>
       ) : (
-        <div className={styles.content}>
-          {/* Not wrapped in FadeIn: above the fold, holds the LCP image. */}
+        <>
+          {/* ── 1. Hero (unfiltered only) ── */}
           {featured && (
-            <Link href={`/blog/${featured.slug}`} className={styles.feature}>
-              <div className={styles.featureMedia}>
+            <section className={styles.heroSection}>
+              {/* Left: featured post */}
+              <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
                 {featured.heroImage && (
                   <Image
                     src={featured.heroImage}
                     alt={featured.heroImageAlt ?? featured.title}
-                    width={IMG_W}
-                    height={IMG_H}
-                    sizes="(max-width: 900px) 100vw, 55vw"
-                    style={{ width: '100%', height: 'auto' }}
+                    fill
+                    sizes="(max-width: 860px) 100vw, 62vw"
+                    style={{ objectFit: 'cover' }}
+                    className={styles.heroFeaturedImg}
                     priority
                   />
                 )}
-                <span className={styles.featureBadge}>Latest</span>
-              </div>
-              <div className={styles.featureBody}>
-                <p className={styles.featureCat}>
-                  {blogCategoryLabel(featured.category)}
-                  <span className={styles.featureDate}>
-                    <span aria-hidden="true"> · </span>
-                    {fmtDate(featured.date)}
-                  </span>
-                </p>
-                <h2 className={styles.featureTitle}>{featured.title}</h2>
-                <p className={styles.featureExcerpt}>{featured.excerpt}</p>
-                <span className={styles.featureLink}>Read the story →</span>
-              </div>
-            </Link>
-          )}
-
-          {featured && rest.length > 0 && (
-            <div className={styles.gridRule} aria-hidden="true" />
-          )}
-
-          {/* Card grid */}
-          <div className={styles.grid}>
-            {rest.map((c, i) =>
-              // Filtered view: the first row is above the fold — skip FadeIn there.
-              !featured && i < 3 ? (
-                <div key={c.slug}>
-                  <Card c={c} priority={i === 0} />
+                <div className={styles.heroOverlay}>
+                  <p className={styles.heroOverlayCat}>{blogCategoryLabel(featured.category)}</p>
+                  <h2 className={styles.heroOverlayTitle}>{featured.title}</h2>
                 </div>
-              ) : (
-                <FadeIn key={c.slug} delay={(i % 3) * 0.1}>
-                  <Card c={c} />
-                </FadeIn>
-              ),
-            )}
+              </Link>
+
+              {/* Right: 4 recent posts */}
+              {heroRecents.length > 0 && (
+                <div className={styles.heroRecents}>
+                  {heroRecents.map((c) => (
+                    <Link key={c.slug} href={`/blog/${c.slug}`} className={styles.heroRecentRow}>
+                      {c.heroImage && (
+                        <div className={styles.heroRecentThumb}>
+                          <Image
+                            src={c.heroImage}
+                            alt={c.heroImageAlt ?? c.title}
+                            fill
+                            sizes="90px"
+                            style={{ objectFit: 'cover' }}
+                          />
+                        </div>
+                      )}
+                      <div className={styles.heroRecentBody}>
+                        <p className={styles.heroRecentCat}>{blogCategoryLabel(c.category)}</p>
+                        <p className={styles.heroRecentTitle}>{c.title}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* ── 2. Black bar ── */}
+          {featured && (
+            <div className={styles.blackBar} aria-hidden="true">
+              THE JOURNAL
+            </div>
+          )}
+
+          {/* ── 3. Grid + sidebar ── */}
+          <div className={styles.bodyWrap}>
+            <div className={styles.bodyMain}>
+              {category && (
+                <div className={styles.filterHeader}>
+                  <Link href="/blog" className={styles.filterBack}>
+                    ← All articles
+                  </Link>
+                  <h1 className={styles.filterTitle}>{blogCategoryLabel(category)}</h1>
+                </div>
+              )}
+
+              {gridCards.length > 0 && (
+                <div className={styles.grid}>
+                  {gridCards.map((c, i) =>
+                    i < 4 ? (
+                      <div key={c.slug}>
+                        <GridCard c={c} priority={!featured && i === 0} />
+                      </div>
+                    ) : (
+                      <FadeIn key={c.slug} delay={(i % 2) * 0.1}>
+                        <GridCard c={c} />
+                      </FadeIn>
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Sidebar */}
+            <aside className={styles.sidebar}>
+              <p className={styles.sidebarHeading}>Browse Topics</p>
+              <nav className={styles.sidebarTopics}>
+                <Link
+                  href="/blog"
+                  className={!category ? styles.sidebarTopicActive : styles.sidebarTopic}
+                >
+                  All Articles
+                </Link>
+                {categories.map((cat) => (
+                  <Link
+                    key={cat}
+                    href={`/blog?category=${encodeURIComponent(cat)}`}
+                    className={category === cat ? styles.sidebarTopicActive : styles.sidebarTopic}
+                  >
+                    {blogCategoryLabel(cat)}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className={styles.sidebarCta}>
+                <p className={styles.sidebarCtaText}>
+                  Every piece begins with a conversation.
+                </p>
+                <Link href="/contact" className={styles.sidebarCtaLink}>
+                  Commission a Piece →
+                </Link>
+              </div>
+            </aside>
           </div>
-        </div>
+        </>
       )}
     </main>
   )
