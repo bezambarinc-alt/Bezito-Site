@@ -31,7 +31,9 @@ export interface BlogCard {
   category: string
   excerpt: string
   heroImage: string | null
+  heroImageHd: string | null
   heroImageAlt: string | null
+  heroVideo: string | null
 }
 
 /** Category slugs → display labels (mirrors the Astro category set). */

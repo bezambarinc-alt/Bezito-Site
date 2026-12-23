@@ -71,7 +71,9 @@ export async function getBlogCards(category?: string): Promise<BlogCard[]> {
     category: r.category,
     excerpt: r.excerpt,
     heroImage: r.hero_image ? cldBlogThumb(r.hero_image, 900) : null,
+    heroImageHd: r.hero_image ? cldBlogThumb(r.hero_image, 1600) : null,
     heroImageAlt: r.hero_image_alt,
+    heroVideo: r.hero_video ?? null,
   }))
 }
 

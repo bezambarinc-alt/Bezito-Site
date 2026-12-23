@@ -149,9 +149,20 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
       {featured && (
         <section className={styles.heroSection}>
           <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
-            {featured.heroImage && (
+            {featured.heroVideo ? (
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+              >
+                <source src={featured.heroVideo} type="video/mp4" />
+              </video>
+            ) : (featured.heroImageHd ?? featured.heroImage) ? (
               <Image
-                src={featured.heroImage}
+                src={(featured.heroImageHd ?? featured.heroImage)!}
                 alt={featured.heroImageAlt ?? featured.title}
                 fill
                 sizes="(max-width: 860px) 100vw, 62vw"
@@ -159,7 +170,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                 className={styles.heroFeaturedImg}
                 priority
               />
-            )}
+            ) : null}
             <div className={styles.heroOverlay}>
               <p className={styles.heroOverlayCat}>{blogCategoryLabel(featured.category)}</p>
               <h2 className={styles.heroOverlayTitle}>{featured.title}</h2>
