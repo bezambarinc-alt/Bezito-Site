@@ -70,7 +70,7 @@ interface Row {
   collection: string | null; metal: string | null; available_metals: string[] | null
   stone_shape: string | null; stone_color: string | null; stone_clarity: string | null
   center_stone_weight: string | null; total_carat_weight: string | null; stone_weight_each: string | null
-  stone_count: string | number | null; subtitle: string | null; description: string | null
+  stone_count: string | number | null; subtitle: string | null; editorial: string | null; description: string | null
 }
 
 export async function GET(req: NextRequest) {
@@ -105,14 +105,14 @@ export async function GET(req: NextRequest) {
     for (const w of words) {
       const term = arg(`%${w.replace(/[%_]/g, '')}%`)
       where.push(`(lower(concat_ws(' ', name, sku, category, collection, metal, array_to_string(available_metals, ' '),
-        stone_shape, stone_color, stone_clarity, subtitle, description, product_type)) LIKE ${term})`)
+        stone_shape, stone_color, stone_clarity, subtitle, editorial, description, product_type)) LIKE ${term})`)
     }
   }
 
   const rows = await sql<Row>(
     `SELECT sku, name, slug, category, product_channel, collection, metal, available_metals,
             stone_shape, stone_color, stone_clarity, center_stone_weight, total_carat_weight,
-            stone_weight_each, stone_count, subtitle, description
+            stone_weight_each, stone_count, subtitle, editorial, description
        FROM products
       WHERE ${where.join(' AND ')}
       ORDER BY featured DESC NULLS LAST, sort_order ASC NULLS LAST, name ASC
@@ -138,7 +138,9 @@ export async function GET(req: NextRequest) {
       stone_count: clean(r.stone_count),
       color: clean(r.stone_color),
       clarity: clean(r.stone_clarity),
-      description: clean(r.description ?? r.subtitle)?.slice(0, 600) ?? null,
+      // Same precedence as the product page lede (lib/queries.ts): editorial is synced
+      // from Zoho; the legacy description column is not, and can be stale.
+      description: clean(r.editorial || r.description || r.subtitle)?.slice(0, 600) ?? null,
     }
   })
 
