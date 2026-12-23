@@ -9,8 +9,8 @@
   padding-bottom: clamp(4rem, 8vw, 7rem);
   overflow-x: hidden;
   /* Local width tokens — wider than site default for editorial feel */
-  --jw: min(1320px, 94vw);
-  --jp: clamp(1rem, 4vw, 2.5rem);
+  --jw: min(1800px, 90vw);
+  --jp: clamp(1rem, 3vw, 2rem);
 }
 
 /* ── 1. Hero ───────────────────────────────────────────────── */
