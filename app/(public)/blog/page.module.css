@@ -136,11 +136,12 @@
   transition: color 0.2s;
 }
 .feature:hover .featureLink { color: var(--ba-gold); }
+/* Date rides inline on the category line — lighter, not uppercase. */
 .featureDate {
-  font-family: var(--ba-font-sans);
-  font-size: 0.8rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.02em;
   color: var(--ba-ink-soft);
-  margin: 1.25rem 0 0;
 }
 
 /* ---- Divider between feature + grid ---------------------------------- */

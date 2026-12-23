@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getBlogPost, getBlogCards } from '@/lib/data/blog'
+import { getBlogPost, getBlogCards, getBlogSlugs } from '@/lib/data/blog'
 import { blogCategoryLabel } from '@/lib/data/blog-constants'
 import BlogBody from '@/components/blog/BlogBody'
 import CommissionCta from '@/components/blog/CommissionCta'
@@ -10,6 +10,20 @@ import FadeIn from '@/components/common/FadeIn'
 import styles from './page.module.css'
 
 export const revalidate = 3600
+
+/** JSON-LD is not resolved against metadataBase, so it needs absolute URLs.
+ *  Must match metadataBase in app/layout.tsx. */
+const SITE = 'https://www.bezambar.com'
+
+export async function generateStaticParams() {
+  try {
+    const slugs = await getBlogSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    // DB unreachable at build — fall back to on-demand ISR for every post.
+    return []
+  }
+}
 
 function fmtDate(d: string) {
   try {
@@ -23,14 +37,42 @@ function fmtDate(d: string) {
   }
 }
 
-/** Pull the FAQ JSON-LD pairs out of the body (**Q?** para → answer). */
+/** HTML fragment → plain text for JSON-LD. */
+function stripTags(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&rdquo;|&ldquo;/g, '"')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * Pull FAQ pairs out of the HTML body for FAQPage JSON-LD.
+ * A question is a <p> that opens with <strong>…?</strong>. The answer is the
+ * rest of that paragraph, or — if the question stands alone — the next <p>.
+ */
 function extractFaq(body: string): { q: string; a: string }[] {
+  const paras = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1])
+  const isQuestion = (p: string) => /^\s*<(strong|b)\b[^>]*>[\s\S]*?\?\s*<\/\1>/i.test(p)
   const out: { q: string; a: string }[] = []
-  const re = /\*\*([^*]+\?)\*\*\s*\n?([^\n][^]*?)(?=\n\s*\n|\n\*\*|$)/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(body))) {
-    const q = m[1].trim()
-    const a = m[2].replace(/\s+/g, ' ').trim()
+  for (let i = 0; i < paras.length; i++) {
+    const m = paras[i].match(/^\s*<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>([\s\S]*)$/i)
+    if (!m) continue
+    const q = stripTags(m[2])
+    if (!q.endsWith('?')) continue
+    let a = stripTags(m[3])
+    if (!a && i + 1 < paras.length && !isQuestion(paras[i + 1])) {
+      a = stripTags(paras[i + 1])
+      i++
+    }
     if (q && a) out.push({ q, a })
   }
   return out
@@ -48,12 +90,13 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `https://bezambar.com/blog/${post.slug}` },
+    // Relative — resolved against metadataBase (www.bezambar.com).
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: 'article',
       title: `${post.title} | Bez Ambar`,
       description: post.excerpt,
-      url: `https://bezambar.com/blog/${post.slug}`,
+      url: `/blog/${post.slug}`,
       images: ogImage ? [{ url: ogImage }] : undefined,
     },
   }
@@ -69,6 +112,7 @@ export default async function BlogPost({
   if (!post) notFound()
 
   const faq = post.schemaFaq ? extractFaq(post.body) : []
+  const postUrl = `${SITE}/blog/${post.slug}`
 
   const articleLd = {
     '@context': 'https://schema.org',
@@ -77,10 +121,19 @@ export default async function BlogPost({
     description: post.excerpt,
     datePublished: post.date,
     dateModified: post.updatedDate ?? post.date,
-    url: `https://bezambar.com/blog/${post.slug}`,
+    url: postUrl,
     author: { '@type': 'Person', name: post.author },
     publisher: { '@type': 'Organization', name: 'Bez Ambar' },
     image: post.heroImage ?? undefined,
+  }
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'The Journal', item: `${SITE}/blog` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
+    ],
   }
   const faqLd = faq.length
     ? {
@@ -101,45 +154,54 @@ export default async function BlogPost({
     ...cards.filter((c) => c.slug !== post.slug && c.category !== post.category),
   ].slice(0, 3)
 
+  const ld = (obj: object) => JSON.stringify(obj).replace(/</g, '\\u003c')
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd).replace(/</g, '\\u003c') }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(articleLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
       {faqLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, '\\u003c') }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(faqLd) }} />
       )}
 
       <main className={styles.post} data-pagefind-body>
-        <FadeIn as="header" className={styles.hero}>
+        {/* Hero + media are NOT in FadeIn: above the fold, LCP element. */}
+        <header className={styles.hero}>
+          <Link href="/blog" className={styles.crumb} data-pagefind-ignore>
+            ← The Journal
+          </Link>
           <p className={styles.cat}>{blogCategoryLabel(post.category)}</p>
           <h1 className={styles.title}>{post.title}</h1>
           <p className={styles.meta}>
             {post.author} <span>&middot;</span> {fmtDate(post.date)}
           </p>
-        </FadeIn>
+        </header>
 
         {post.heroVideo ? (
-          <FadeIn className={`${styles.heroMedia} ${styles.heroVideo}`}>
-            <video autoPlay muted loop playsInline poster={post.heroImage ?? undefined}>
+          <div className={`${styles.heroMedia} ${styles.heroVideo}`}>
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={post.heroImage ?? undefined}
+            >
               <source src={post.heroVideo} type="video/mp4" />
             </video>
-          </FadeIn>
+          </div>
         ) : post.heroImage ? (
-          <FadeIn className={styles.heroMedia}>
+          <div className={styles.heroMedia}>
             <Image
               src={post.heroImage}
               alt={post.heroImageAlt ?? post.title}
               width={1200}
               height={680}
+              sizes="(max-width: 1040px) 100vw, 1040px"
               style={{ width: '100%', height: 'auto' }}
               priority
             />
-          </FadeIn>
+          </div>
         ) : null}
 
         <FadeIn className={styles.content} delay={0.1}>
@@ -164,11 +226,12 @@ export default async function BlogPost({
                           alt={c.heroImageAlt ?? c.title}
                           width={400}
                           height={260}
+                          sizes="(max-width: 720px) 100vw, 33vw"
                           style={{ width: '100%', height: 'auto' }}
                         />
                       )}
                     </div>
-                    <h4>{c.title}</h4>
+                    <h3>{c.title}</h3>
                     <p className={styles.relatedDate}>{fmtDate(c.date)}</p>
                   </Link>
                 </FadeIn>

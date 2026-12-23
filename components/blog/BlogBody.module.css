@@ -15,6 +15,19 @@
   letter-spacing: 0.002em;
 }
 
+/* Reading measure — text blocks hold ~66ch; figures/video stay on the wider
+   rail. Constrains the children (not the container) so figures are wider
+   without negative-margin breakout, which previously caused overflow. */
+.prose > :global(:not(figure):not(video)) {
+  max-width: 66ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.prose > :global(ul),
+.prose > :global(ol) {
+  padding-left: 1.25rem;
+}
+
 /* Lede — the opening italic paragraph. Larger, softer, sets the tone. */
 .prose :global(p:first-of-type) {
   font-size: 1.24rem;
@@ -141,12 +154,12 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/* Inline figures — stay within the text measure (no breakout; breakout caused
-   horizontal overflow that shifted the whole column left). */
+/* Inline figures — wider than the text measure, capped at 900px and centred
+   inside the rail (no negative-margin breakout; that caused overflow). */
 .prose :global(figure) {
   width: 100%;
-  max-width: 100%;
-  margin: 2.75rem 0;
+  max-width: 900px;
+  margin: 2.75rem auto;
 }
 .prose :global(figure img) {
   width: 100%;

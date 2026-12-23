@@ -63,36 +63,39 @@ export default async function BlogPage() {
       ) : (
         <div className={styles.content}>
           {/* Featured lead post — large, editorial */}
+          {/* Not wrapped in FadeIn: above the fold, holds the LCP image. */}
           {featured && (
-            <FadeIn>
-              <Link href={`/blog/${featured.slug}`} className={styles.feature}>
-                <div className={styles.featureMedia}>
-                  {featured.heroImage && (
-                    <Image
-                      src={featured.heroImage}
-                      alt={featured.heroImageAlt ?? featured.title}
-                      width={900}
-                      height={600}
-                      style={{ width: '100%', height: 'auto' }}
-                      priority
-                    />
-                  )}
-                  <span className={styles.featureBadge}>Latest</span>
-                </div>
-                <div className={styles.featureBody}>
-                  <p className={styles.featureCat}>
-                    {blogCategoryLabel(featured.category)}
-                  </p>
-                  <h2 className={styles.featureTitle}>{featured.title}</h2>
-                  <p className={styles.featureExcerpt}>{featured.excerpt}</p>
-                  <span className={styles.featureLink}>Read the story →</span>
-                  <p className={styles.featureDate}>{fmtDate(featured.date)}</p>
-                </div>
-              </Link>
-            </FadeIn>
+            <Link href={`/blog/${featured.slug}`} className={styles.feature}>
+              <div className={styles.featureMedia}>
+                {featured.heroImage && (
+                  <Image
+                    src={featured.heroImage}
+                    alt={featured.heroImageAlt ?? featured.title}
+                    width={900}
+                    height={600}
+                    sizes="(max-width: 900px) 100vw, 55vw"
+                    style={{ width: '100%', height: 'auto' }}
+                    priority
+                  />
+                )}
+                <span className={styles.featureBadge}>Latest</span>
+              </div>
+              <div className={styles.featureBody}>
+                <p className={styles.featureCat}>
+                  {blogCategoryLabel(featured.category)}
+                  <span className={styles.featureDate}>
+                    <span aria-hidden="true"> · </span>
+                    {fmtDate(featured.date)}
+                  </span>
+                </p>
+                <h2 className={styles.featureTitle}>{featured.title}</h2>
+                <p className={styles.featureExcerpt}>{featured.excerpt}</p>
+                <span className={styles.featureLink}>Read the story →</span>
+              </div>
+            </Link>
           )}
 
-          <div className={styles.gridRule} aria-hidden="true" />
+          {rest.length > 0 && <div className={styles.gridRule} aria-hidden="true" />}
 
           {/* Card grid */}
           <div className={styles.grid}>
@@ -106,6 +109,7 @@ export default async function BlogPage() {
                         alt={c.heroImageAlt ?? c.title}
                         width={600}
                         height={400}
+                        sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw"
                         style={{ width: '100%', height: 'auto' }}
                       />
                     )}
