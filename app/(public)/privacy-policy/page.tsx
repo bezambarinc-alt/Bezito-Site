@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     'Bez Ambar Inc. data use and security policy. How we collect, use, and protect your personal information.',
 }
 
-const UPDATED = '2026-12-04'
+const UPDATED = '2026-12-22'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -92,7 +92,6 @@ export default function PrivacyPolicyPage() {
           <h2>5. Email Marketing</h2>
           <p>
             If you check the email box on one of our forms or sign up for our newsletter, we will send you emails about our collections, events and offers.
-            Newsletter sign-ups receive a confirmation email first; you are only added once you confirm.
             Every marketing email includes an unsubscribe link, and we honor unsubscribe requests promptly and in any case within 10 business days.
             Transactional and service emails about your inquiries or orders may continue. We do not sell your email address.
           </p>
