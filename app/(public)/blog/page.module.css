@@ -17,12 +17,11 @@
 
 /* ── 1. Hero section ──────────────────────────────────────── */
 .heroSection {
+  max-width: var(--ba-maxw);
+  margin: 0 auto;
+  padding: var(--ba-header-h) clamp(1rem, 3vw, 2rem) 0;
   display: grid;
   grid-template-columns: 62fr 38fr;
-  /* Offset the fixed nav so the hero image starts right below it */
-  padding-top: var(--ba-header-h);
-  min-height: calc(var(--ba-header-h) + 400px);
-  max-height: 680px;
 }
 
 /* Left: featured post image + overlay */
