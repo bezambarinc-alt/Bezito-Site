@@ -6,7 +6,7 @@ import styles from './page.module.css'
 export const metadata: Metadata = {
   title: 'The Cuts',
   description:
-    'Three patented diamond cuts invented at the Bez Ambar atelier: the Blaze®, the Divine Cut®, and the Elysian Cut™.',
+    'Three proprietary diamond cuts invented at the Bez Ambar atelier: the patented Blaze® and Divine Cut®, and the patent-pending Elysian Cut™.',
 }
 
 const CUTS = [
@@ -39,7 +39,7 @@ const CUTS = [
   },
   {
     id: 'elysian',
-    eyebrow: '2024 · Patented · Trademark',
+    eyebrow: '2024 · Patent Pending · Trademark',
     name: 'Elysian Cut™',
     body: 'Seven diamond geometries (pear, oval, marquise, emerald, octagon, hexagon, triangle) unified under one optical calibration system. Each Elysian Cut is designed to produce the same quality of light regardless of shape: a proprietary system applied across an entire family of shapes.',
     imageUrl: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto,w_900/v1779091372/Jewelry%20Images/Stones/Elysian_cut_emerald_a1l5gv.jpg',
@@ -57,9 +57,9 @@ export default function CutsPage() {
         <p className={styles.heroEyebrow}>Bez Ambar</p>
         <h1 className={styles.heroTitle}>The Cuts</h1>
         <p className={styles.heroLede}>
-          The Blaze®, the Divine Cut®, and the Elysian Cut™: three patented
-          diamond geometries invented at the Los Angeles atelier, by the designer
-          of the Princess Cut. Each one a different answer to the same question:
+          The Blaze® and the Divine Cut®, both patented, and the patent-pending
+          Elysian Cut™: three diamond geometries invented at the Los Angeles
+          atelier, by the designer of the Princess Cut. Each one a different answer to the same question:
           how does light move inside a cut stone?
         </p>
       </section>

@@ -272,7 +272,7 @@ export default async function RetailerPage({
                 <h3 className={styles.expectHead}>The Full Collection</h3>
                 <p className={styles.expectBody}>
                   This authorized showroom carries Bez Ambar diamond jewelry — including the Princess
-                  Cut originals and the Elysian Cut™, the square-brilliant cut patented by Bez Ambar.
+                  Cut originals and the Elysian Cut™, Bez Ambar's patent-pending family of step-cut geometries.
                 </p>
               </div>
               <div className={styles.expectItem}>

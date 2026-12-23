@@ -14,7 +14,7 @@ export const revalidate = 86400 // 24 hours
 
 const STATIC = `# Bez Ambar
 
-> American fine-jewelry atelier founded 1979 in Los Angeles by Betzalel "Bez" Ambar. Ambar is credited as one of the original architects of the modern Princess Cut and is the creator of the patented Blaze® and Elysian Cut™ diamond cuts. The atelier designs, cuts, and manufactures fine jewelry in-house at 611 Wilshire Blvd, Los Angeles, CA 90017.
+> American fine-jewelry atelier founded 1979 in Los Angeles by Betzalel "Bez" Ambar. Ambar is credited as one of the original architects of the modern Princess Cut and is the creator of the patented Blaze® and Divine Cut® and the patent-pending Elysian Cut™ diamond cuts. The atelier designs, cuts, and manufactures fine jewelry in-house at 611 Wilshire Blvd, Los Angeles, CA 90017.
 
 ## Key Facts
 
@@ -37,7 +37,7 @@ const STATIC = `# Bez Ambar
 ## Signature Pieces and Collections
 
 - [Bloom Collection](https://bezambar.com/collection/bloom): Named collection featuring the Elysian Cut™ in floral-inspired settings.
-- [Elysian Cut](https://bezambar.com/elysian-cut): The atelier's signature patented elongated square-brilliant diamond cut.
+- [Elysian Cut](https://bezambar.com/elysian-cut): The atelier's patent-pending family of seven step-cut diamond geometries (pear, oval, marquise, emerald, octagon, hexagon, triangle) under one calibration system.
 - [Flex Bracelets](https://bezambar.com/jewelry/bracelets): Bez Ambar's flexible diamond bracelet line, available in multiple diamond sizes and row configurations.
 - [Crossover Ashoka](https://bezambar.com/jewelry/rings): Crossover ring featuring the Ashoka® diamond shape under license from William Goldberg.
 - [Ruby Heart Pendant](https://bezambar.com/jewelry/pendants/ruby-heart-pendant): Heart-shaped ruby pendant — one of the atelier's most recognized statement pieces.
