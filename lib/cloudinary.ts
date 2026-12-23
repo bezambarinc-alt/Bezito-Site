@@ -41,6 +41,12 @@ export function cldVideo(url: string | null | undefined, width: number): string 
   return cldUrl(url, `c_limit,w_${width},q_auto,vc_h264`)
 }
 
+/** Smart-crop a blog thumbnail to 3:2 at the given pixel width. */
+export function cldBlogThumb(url: string | null | undefined, width: number): string {
+  if (!url) return url ?? ''
+  return cldUrl(url, `c_fill,ar_3:2,g_auto,w_${width},q_auto,f_auto`)
+}
+
 export function cldUrl(url: string, transforms: string): string {
   const marker = '/upload/'
   const idx = url.indexOf(marker)

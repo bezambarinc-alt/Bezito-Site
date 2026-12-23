@@ -20,6 +20,9 @@ const SITE = 'https://www.bezambar.com'
 /** Hero images are stored as Cloudinary c_fill,ar_16:9,w_1400 smart crops. */
 const IMG_W = 1400
 const IMG_H = 788
+/** Related-card thumbnails are served via cldBlogThumb at 3:2 (900×600). */
+const THUMB_W = 900
+const THUMB_H = 600
 
 export async function generateStaticParams() {
   try {
@@ -267,8 +270,8 @@ export default async function BlogPost({
                         <Image
                           src={c.heroImage}
                           alt={c.heroImageAlt ?? c.title}
-                          width={IMG_W}
-                          height={IMG_H}
+                          width={THUMB_W}
+                          height={THUMB_H}
                           sizes="(max-width: 720px) 100vw, 360px"
                           style={{ width: '100%', height: 'auto' }}
                         />

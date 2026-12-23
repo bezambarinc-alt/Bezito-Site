@@ -8,10 +8,9 @@ import styles from './page.module.css'
 
 export const revalidate = 3600
 
-/** Hero images are stored as Cloudinary c_fill,ar_16:9,w_1400 smart crops,
- *  so the intrinsic size is 1400×788. CSS shows them at natural ratio. */
-const IMG_W = 1400
-const IMG_H = 788
+/** Thumbnails are served via cldBlogThumb at 3:2 (900×600). */
+const IMG_W = 900
+const IMG_H = 600
 
 const DESCRIPTION =
   'Stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.'

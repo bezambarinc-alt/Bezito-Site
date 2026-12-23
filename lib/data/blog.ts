@@ -7,6 +7,7 @@
  */
 import 'server-only'
 import { sql } from '@/lib/db'
+import { cldBlogThumb } from '@/lib/cloudinary'
 import type { BlogPost, BlogCard } from './blog-constants'
 
 interface BlogRow {
@@ -66,7 +67,7 @@ export async function getBlogCards(category?: string): Promise<BlogCard[]> {
     date: r.date,
     category: r.category,
     excerpt: r.excerpt,
-    heroImage: r.hero_image,
+    heroImage: r.hero_image ? cldBlogThumb(r.hero_image, 900) : null,
     heroImageAlt: r.hero_image_alt,
   }))
 }
