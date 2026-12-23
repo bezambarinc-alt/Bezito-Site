@@ -17,7 +17,7 @@
 .heroSection {
   max-width: var(--jw);
   margin: 0 auto;
-  padding: var(--ba-header-h) var(--jp) 0;
+  padding: var(--ba-header-h) var(--jp) clamp(1.5rem, 3vw, 2.5rem);
   display: grid;
   grid-template-columns: 62fr 38fr;
 }
@@ -136,7 +136,7 @@
   display: grid;
   grid-template-columns: 1fr 300px;
   gap: clamp(2rem, 4vw, 4rem);
-  align-items: start;
+  align-items: stretch;
 }
 
 .previewGrid {
@@ -185,11 +185,11 @@
 
 /* ── Preview sidebar ───────────────────────────────────────── */
 .previewSidebar {
-  position: sticky;
-  top: calc(var(--ba-header-h) + 2rem);
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  background: var(--ba-gold);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .sidebarQuote {
@@ -197,14 +197,14 @@
   font-size: 1.1rem;
   font-style: italic;
   line-height: 1.65;
-  color: var(--ba-ink-soft);
+  color: var(--ba-black);
   margin: 0;
   padding: 0 0 0 1.25rem;
-  border-left: 2px solid var(--ba-gold);
+  border-left: 2px solid rgba(0, 0, 0, 0.3);
 }
 
 .sidebarNewsletter {
-  border-top: 1px solid var(--ba-border-warm);
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
   padding-top: 1.5rem;
 }
 .sidebarNewsletterHeading {
@@ -232,16 +232,19 @@
   font-family: var(--ba-font-sans);
   font-size: 0.8125rem;
   padding: 0.6rem 0.875rem;
-  border: 1px solid var(--ba-border-warm);
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--ba-radius);
-  background: var(--ba-white);
+  background: rgba(255, 255, 255, 0.85);
   color: var(--ba-ink);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
   width: 100%;
   box-sizing: border-box;
 }
-.sidebarNewsletterInput:focus { border-color: var(--ba-gold); }
+.sidebarNewsletterInput:focus {
+  border-color: rgba(0, 0, 0, 0.5);
+  background: #fff;
+}
 .sidebarNewsletterBtn {
   font-family: var(--ba-font-sans);
   font-size: 0.72rem;
@@ -259,7 +262,7 @@
 .sidebarNewsletterBtn:hover { opacity: 0.75; }
 
 .sidebarSocial {
-  border-top: 1px solid var(--ba-border-warm);
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
   padding-top: 1.5rem;
 }
 .sidebarSocialHeading {
@@ -280,11 +283,11 @@
   font-family: var(--ba-font-sans);
   font-size: 0.875rem;
   font-weight: 400;
-  color: var(--ba-ink-soft);
+  color: var(--ba-black);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: opacity 0.2s;
 }
-.sidebarSocialLink:hover { color: var(--ba-gold); }
+.sidebarSocialLink:hover { opacity: 0.6; }
 
 /* ── 4. Thin banner ────────────────────────────────────────── */
 .thinBanner {
