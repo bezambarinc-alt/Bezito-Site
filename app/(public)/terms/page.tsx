@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     'Terms and conditions governing use of bezambar.com and all services offered by Bez Ambar Inc.',
 }
 
-const UPDATED = '2026-12-04'
+const UPDATED = '2026-12-22'
 
 export default function TermsPage() {
   return (
@@ -118,7 +118,7 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2>9. Warranty</h2>
           <p>
-            Our lifetime warranty terms are detailed in full on our <a href="/warranty">Warranty page</a>.
+            Our one-year limited warranty terms are detailed in full on our <a href="/warranty">Warranty page</a>.
             The warranty applies to the original purchaser only and is subject to the conditions described therein.
           </p>
         </section>
