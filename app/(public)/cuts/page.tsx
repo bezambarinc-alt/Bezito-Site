@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const CUTS = [
   {
     id: 'quadrillion',
-    eyebrow: '1980 · Patented · DeBeers Award',
+    eyebrow: '1980 · De Beers Award 1985',
     name: 'Quadrillion™: The Princess Cut',
     body: 'A square brilliant with chevron facets that direct light inward and back up through the table. The trade adopted it immediately. The world eventually called it the Princess Cut, Bez\'s cut, under a different name. It became the most popular diamond shape on Earth. Bez kept working.',
     imageUrl: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto,w_900/v1775786208/Jewelry%20Images/Stones/Quadrillion_owciyv.jpg',
@@ -37,6 +37,15 @@ const CUTS = [
     imageAlt: 'Divine Cut® diamond by Bez Ambar',
     reverse: false,
   },
+  {
+    id: 'elysian',
+    eyebrow: '2024 · Patented · Trademark',
+    name: 'Elysian Cut™',
+    body: 'Seven diamond geometries (pear, oval, marquise, emerald, octagon, hexagon, triangle) unified under one optical calibration system. Each Elysian Cut is designed to produce the same quality of light regardless of shape: a proprietary system applied across an entire family of shapes.',
+    imageUrl: 'https://res.cloudinary.com/dlg2mou53/image/upload/f_auto,q_auto,w_900/v1779091372/Jewelry%20Images/Stones/Elysian_cut_emerald_a1l5gv.jpg',
+    imageAlt: 'Elysian Cut™ emerald diamond by Bez Ambar',
+    reverse: true,
+  },
 ]
 
 export default function CutsPage() {
@@ -48,9 +57,10 @@ export default function CutsPage() {
         <p className={styles.heroEyebrow}>Bez Ambar</p>
         <h1 className={styles.heroTitle}>The Cuts</h1>
         <p className={styles.heroLede}>
-          Three patented diamond geometries invented at the Los Angeles atelier.
-          Each one a different answer to the same question: how does light move
-          inside a cut stone?
+          The Blaze®, the Divine Cut®, and the Elysian Cut™: three patented
+          diamond geometries invented at the Los Angeles atelier, by the designer
+          of the Princess Cut. Each one a different answer to the same question:
+          how does light move inside a cut stone?
         </p>
       </section>
 
