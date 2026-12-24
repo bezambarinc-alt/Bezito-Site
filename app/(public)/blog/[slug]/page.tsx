@@ -106,7 +106,7 @@ export async function generateMetadata({
       title: `${post.title} | Bez Ambar`,
       description: post.excerpt,
       url: `/blog/${post.slug}`,
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images: ogImage ? [{ url: ogImage, width: 1400, height: 788 }] : undefined,
     },
   }
 }
@@ -128,8 +128,8 @@ export default async function BlogPost({
     '@type': 'Article',
     headline: post.title,
     description: post.excerpt,
-    datePublished: post.date,
-    dateModified: post.updatedDate ?? post.date,
+    datePublished: new Date(post.date).toISOString(),
+    dateModified: new Date(post.updatedDate ?? post.date).toISOString(),
     url: postUrl,
     author: { '@type': 'Person', name: post.author },
     publisher: { '@type': 'Organization', name: 'Bez Ambar' },

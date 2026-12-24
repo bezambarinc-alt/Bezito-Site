@@ -33,7 +33,8 @@
 .heroFeaturedImg {
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.heroFeatured:hover .heroFeaturedImg { transform: scale(1.045); }
+.heroFeatured:hover .heroFeaturedImg,
+.heroFeatured:hover video { transform: scale(1.045); }
 
 .heroOverlay {
   position: absolute;
@@ -205,8 +206,20 @@
   border-left: 2px solid var(--ba-gold);
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .sidebarNewsletter {
-  border-top: 1px solid var(--ba-border-warm);
+  border-top: 1px solid var(--ba-ink-soft);
   padding-top: 1.5rem;
 }
 .sidebarNewsletterHeading {
@@ -261,7 +274,7 @@
 .sidebarNewsletterBtn:hover { opacity: 0.75; }
 
 .sidebarSocial {
-  border-top: 1px solid var(--ba-border-warm);
+  border-top: 1px solid var(--ba-ink-soft);
   padding-top: 1.5rem;
 }
 .sidebarSocialHeading {

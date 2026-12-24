@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getBlogCards, getBlogCategories } from '@/lib/data/blog'
 import { blogCategoryLabel, type BlogCard } from '@/lib/data/blog-constants'
+import { cldVideo } from '@/lib/cloudinary'
 import FadeIn from '@/components/common/FadeIn'
 import styles from './page.module.css'
 
@@ -72,7 +73,7 @@ function FilterRow({
 }) {
   return (
     <div className={styles.filterRow}>
-      <Link href="/blog" className={!activeCategory ? styles.filterPillActive : styles.filterPill}>
+      <Link href="/blog" className={!activeCategory ? styles.filterPillActive : styles.filterPill} aria-current={!activeCategory ? 'page' : undefined}>
         All
       </Link>
       {categories.map((cat) => (
@@ -80,6 +81,7 @@ function FilterRow({
           key={cat}
           href={`/blog?category=${encodeURIComponent(cat)}`}
           className={activeCategory === cat ? styles.filterPillActive : styles.filterPill}
+          aria-current={activeCategory === cat ? 'page' : undefined}
         >
           {blogCategoryLabel(cat)}
         </Link>
@@ -156,9 +158,11 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                 loop
                 playsInline
                 preload="metadata"
+                poster={(featured.heroImageHd ?? featured.heroImage) ?? undefined}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                className={styles.heroFeaturedImg}
               >
-                <source src={featured.heroVideo} type="video/mp4" />
+                <source src={cldVideo(featured.heroVideo, 1200)} type="video/mp4" />
               </video>
             ) : (featured.heroImageHd ?? featured.heroImage) ? (
               <Image
@@ -228,7 +232,9 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                 inbox.
               </p>
               <form className={styles.sidebarNewsletterForm} action="/api/subscribe" method="POST">
+                <label htmlFor="sidebar-email" className={styles.srOnly}>Email address</label>
                 <input
+                  id="sidebar-email"
                   className={styles.sidebarNewsletterInput}
                   type="email"
                   name="email"

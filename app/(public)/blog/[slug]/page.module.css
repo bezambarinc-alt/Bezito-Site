@@ -13,7 +13,7 @@
 .hero {
   max-width: 1040px;
   margin: 0 auto;
-  padding: calc(64px + clamp(1.5rem, 3vw, 2.5rem)) 1rem clamp(1.5rem, 3vw, 2rem);
+  padding: calc(var(--ba-header-h) + clamp(1.5rem, 3vw, 2.5rem)) 1rem clamp(1.5rem, 3vw, 2rem);
   text-align: center;
 }
 

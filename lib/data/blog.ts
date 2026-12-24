@@ -8,10 +8,9 @@
 import 'server-only'
 import { sql } from '@/lib/db'
 import { cldUrl, cldBlogThumb } from '@/lib/cloudinary'
-
-/** Hero crop for the full-width detail-page banner (16:9, 1400 px wide). */
-const HERO_TRANSFORM = 'c_fill,ar_16:9,g_auto,w_1400,q_auto,f_auto'
 import type { BlogPost, BlogCard } from './blog-constants'
+
+const HERO_TRANSFORM = 'c_fill,ar_16:9,g_auto,w_1400,q_auto,f_auto'
 
 interface BlogRow {
   slug: string
@@ -54,24 +53,23 @@ function mapRow(r: BlogRow): BlogPost {
 /** Live posts as lightweight cards for the index (no body).
  *  Pass a category slug to filter to that category. */
 export async function getBlogCards(category?: string): Promise<BlogCard[]> {
-  const rows = await sql<Omit<BlogRow, 'body' | 'related_skus'>>(
-    `SELECT slug, title, date, updated_date, category, excerpt,
-            hero_image, hero_video, hero_image_alt, author, status,
-            schema_type, schema_faq
+  const rows = await sql<{ slug: string; title: string; date: string; category: string; excerpt: string; hero_image: string | null; hero_video: string | null; hero_image_alt: string | null }>(
+    `SELECT slug, title, date, category, excerpt,
+            hero_image, hero_video, hero_image_alt
        FROM blog_posts
       WHERE status = 'live'
         ${category ? 'AND category = $1' : ''}
       ORDER BY date DESC, display_order ASC`,
     category ? [category] : [],
   )
-  return rows.map(r => ({
+  return rows.map((r, i) => ({
     slug: r.slug,
     title: r.title,
     date: r.date,
     category: r.category,
     excerpt: r.excerpt,
     heroImage: r.hero_image ? cldBlogThumb(r.hero_image, 900) : null,
-    heroImageHd: r.hero_image ? cldBlogThumb(r.hero_image, 1600) : null,
+    heroImageHd: i === 0 && r.hero_image ? cldBlogThumb(r.hero_image, 1600) : null,
     heroImageAlt: r.hero_image_alt,
     heroVideo: r.hero_video ?? null,
   }))
