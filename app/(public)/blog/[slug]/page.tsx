@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getBlogPost, getBlogCards, getBlogSlugs } from '@/lib/data/blog'
+import { getBlogPost, getBlogRelated, getBlogSlugs } from '@/lib/data/blog'
+import { cldVideo } from '@/lib/cloudinary'
 import { blogCategoryLabel } from '@/lib/data/blog-constants'
 import { getRelatedProducts } from '@/lib/queries'
 import { parseProductName } from '@/lib/product-name'
@@ -157,11 +158,7 @@ export default async function BlogPost({
     : null
 
   // Related: three other live posts, same category first.
-  const cards = await getBlogCards()
-  const related = [
-    ...cards.filter((c) => c.slug !== post.slug && c.category === post.category),
-    ...cards.filter((c) => c.slug !== post.slug && c.category !== post.category),
-  ].slice(0, 3)
+  const related = await getBlogRelated(post.slug, post.category)
 
   // "Pieces in This Story" — products linked via blog_posts.related_skus.
   const pieces = post.relatedSkus.length
@@ -201,7 +198,7 @@ export default async function BlogPost({
               preload="metadata"
               poster={post.heroImage ?? undefined}
             >
-              <source src={post.heroVideo} type="video/mp4" />
+              <source src={cldVideo(post.heroVideo, 1400)} type="video/mp4" />
             </video>
           </div>
         ) : post.heroImage ? (

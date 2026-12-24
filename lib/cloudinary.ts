@@ -42,8 +42,8 @@ export function cldVideo(url: string | null | undefined, width: number): string 
 }
 
 /** Smart-crop a blog thumbnail to 3:2 at the given pixel width. */
-export function cldBlogThumb(url: string | null | undefined, width: number): string {
-  if (!url) return url ?? ''
+export function cldBlogThumb(url: string | null | undefined, width: number): string | null {
+  if (!url) return null
   return cldUrl(url, `c_fill,ar_3:2,g_auto,w_${width},q_auto,f_auto`)
 }
 

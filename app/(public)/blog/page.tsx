@@ -32,13 +32,31 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await resolveCategory(searchParams)
   if (!category) {
-    return { title: 'The Journal', description: DESCRIPTION, alternates: { canonical: '/blog' } }
+    const cards = await getBlogCards()
+    const heroImg = cards[0]?.heroImageHd ?? cards[0]?.heroImage ?? undefined
+    return {
+      title: 'The Journal',
+      description: DESCRIPTION,
+      alternates: { canonical: '/blog' },
+      openGraph: {
+        type: 'website',
+        title: 'The Journal | Bez Ambar',
+        description: DESCRIPTION,
+        images: heroImg ? [{ url: heroImg, width: 1600, height: 1067 }] : [],
+      },
+    }
   }
   const label = blogCategoryLabel(category)
   return {
     title: `${label} — The Journal`,
     description: `${label}: stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.`,
     alternates: { canonical: `/blog?category=${encodeURIComponent(category)}` },
+    openGraph: {
+      type: 'website',
+      title: `${label} — The Journal | Bez Ambar`,
+      description: `${label}: stories from the Bez Ambar atelier — craft, diamonds, and the people behind the work.`,
+      images: [],
+    },
   }
 }
 
