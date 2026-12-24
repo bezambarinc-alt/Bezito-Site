@@ -171,17 +171,16 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
           <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
             {featured.heroVideo ? (
               <video
+                src={cldVideo(featured.heroVideo, 1200)}
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="auto"
                 poster={(featured.heroImageHd ?? featured.heroImage) ?? undefined}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 className={styles.heroFeaturedImg}
-              >
-                <source src={cldVideo(featured.heroVideo, 1200)} type="video/mp4" />
-              </video>
+              />
             ) : (featured.heroImageHd ?? featured.heroImage) ? (
               <Image
                 src={(featured.heroImageHd ?? featured.heroImage)!}

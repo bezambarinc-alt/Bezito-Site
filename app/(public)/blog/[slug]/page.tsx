@@ -191,15 +191,14 @@ export default async function BlogPost({
         {post.heroVideo ? (
           <div className={`${styles.heroMedia} ${styles.heroVideo}`}>
             <video
+              src={cldVideo(post.heroVideo, 1400)}
               autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               poster={post.heroImage ?? undefined}
-            >
-              <source src={cldVideo(post.heroVideo, 1400)} type="video/mp4" />
-            </video>
+            />
           </div>
         ) : post.heroImage ? (
           <div className={styles.heroMedia}>
