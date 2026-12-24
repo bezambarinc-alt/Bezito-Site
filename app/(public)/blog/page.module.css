@@ -15,6 +15,8 @@
 
 /* ── 1. Hero ───────────────────────────────────────────────── */
 .heroSection {
+  --hero-h: 50vh;
+  --row-h: calc(var(--hero-h) / 5); /* 5 sidebar recents */
   max-width: var(--jw);
   margin: 0 auto;
   padding: var(--ba-header-h) var(--jp) clamp(1.5rem, 3vw, 2.5rem);
@@ -28,7 +30,7 @@
   overflow: hidden;
   text-decoration: none;
   aspect-ratio: 3 / 2;
-  max-height: 60vh;
+  max-height: var(--hero-h);
 }
 
 .heroFeaturedImg {
@@ -78,8 +80,6 @@
   gap: 0.875rem;
   padding: 0 1.25rem;
   flex: 1;
-  min-height: 72px;
-  max-height: 120px;
   text-decoration: none;
   color: var(--ba-ink);
   border-bottom: 1px solid var(--ba-border-warm);
@@ -90,8 +90,8 @@
 
 .heroRecentThumb {
   flex-shrink: 0;
-  width: 88px;
-  height: 88px;
+  width: calc(var(--row-h) * 0.75);
+  height: calc(var(--row-h) * 0.75);
   position: relative;
   overflow: hidden;
   border-radius: var(--ba-radius);
