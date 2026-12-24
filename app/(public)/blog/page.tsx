@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getBlogCards, getBlogCategories } from '@/lib/data/blog'
 import { blogCategoryLabel, type BlogCard } from '@/lib/data/blog-constants'
-import { cldVideo } from '@/lib/cloudinary'
+import { cldVideo, cldVideoThumb } from '@/lib/cloudinary'
 import FadeIn from '@/components/common/FadeIn'
 import styles from './page.module.css'
 
@@ -177,7 +177,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                 loop
                 playsInline
                 preload="auto"
-                poster={(featured.heroImageHd ?? featured.heroImage) ?? undefined}
+                poster={cldVideoThumb(featured.heroVideo, 1920) ?? undefined}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 className={styles.heroFeaturedImg}
               />

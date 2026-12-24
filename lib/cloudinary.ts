@@ -41,6 +41,24 @@ export function cldVideo(url: string | null | undefined, width: number): string 
   return cldUrl(url, `c_limit,w_${width},q_auto,vc_h264`)
 }
 
+/**
+ * Extract a still frame from a Cloudinary video URL as a JPEG image.
+ * Seeks to 1s in to skip any black opener frames.
+ */
+export function cldVideoThumb(url: string | null | undefined, width: number): string | null {
+  if (!url) return null
+  const marker = '/video/upload/'
+  const idx = url.indexOf(marker)
+  if (idx === -1) return null
+  const head = url.slice(0, idx + marker.length)
+  const segments = url.slice(idx + marker.length).split('/')
+  let i = 0
+  while (i < segments.length - 1 && isTransformSegment(segments[i])) i++
+  const parts = segments.slice(i)
+  parts[parts.length - 1] = parts[parts.length - 1].replace(/\.[^.]+$/, '')
+  return `${head}so_1,w_${width},q_auto,f_auto/${parts.join('/')}.jpg`
+}
+
 /** Smart-crop a blog thumbnail to 3:2 at the given pixel width. */
 export function cldBlogThumb(url: string | null | undefined, width: number): string | null {
   if (!url) return null

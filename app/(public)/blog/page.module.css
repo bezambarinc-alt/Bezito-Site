@@ -74,8 +74,7 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  padding: 0 1.25rem;
-  flex: 1;
+  padding: 0.625rem 1.25rem;
   text-decoration: none;
   color: var(--ba-ink);
   border-bottom: 1px solid var(--ba-border-warm);
@@ -86,8 +85,8 @@
 
 .heroRecentThumb {
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
+  width: 80px;
+  height: 80px;
   position: relative;
   overflow: hidden;
   border-radius: var(--ba-radius);
