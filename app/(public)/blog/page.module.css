@@ -28,6 +28,7 @@
   overflow: hidden;
   text-decoration: none;
   aspect-ratio: 3 / 2;
+  max-height: 60vh;
 }
 
 .heroFeaturedImg {
@@ -69,12 +70,16 @@
   flex-direction: column;
   border-left: 1px solid var(--ba-border-warm);
   background: var(--ba-white);
+  overflow: hidden;
 }
 .heroRecentRow {
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  padding: 0.625rem 1.25rem;
+  padding: 0 1.25rem;
+  flex: 1;
+  min-height: 72px;
+  max-height: 120px;
   text-decoration: none;
   color: var(--ba-ink);
   border-bottom: 1px solid var(--ba-border-warm);
@@ -85,8 +90,8 @@
 
 .heroRecentThumb {
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  width: 88px;
+  height: 88px;
   position: relative;
   overflow: hidden;
   border-radius: var(--ba-radius);

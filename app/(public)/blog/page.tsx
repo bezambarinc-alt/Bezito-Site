@@ -207,9 +207,9 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                       <Image
                         src={c.heroImage}
                         alt={c.heroImageAlt ?? c.title}
-                        fill
-                        sizes="64px"
-                        style={{ objectFit: 'cover' }}
+                        width={200}
+                        height={200}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     </div>
                   )}
