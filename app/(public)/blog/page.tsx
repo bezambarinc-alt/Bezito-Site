@@ -115,7 +115,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   // ── Filtered view ──────────────────────────────────────────
   if (category) {
     return (
-      <main className={styles.page}>
+      <main className={styles.page} data-page="blog">
         <div className={styles.filteredHeader}>
           <div className={styles.filteredHeaderInner}>
             <h1 className={styles.filteredTitle}>{blogCategoryLabel(category)}</h1>
@@ -136,7 +136,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   // ── Unfiltered view ────────────────────────────────────────
   if (cards.length === 0) {
     return (
-      <main className={styles.page}>
+      <main className={styles.page} data-page="blog">
         <div className={styles.emptyWrap}>
           <div className={styles.emptyCard}>
             <p className={styles.emptyHandle}>@bezambarjewelry</p>
@@ -164,7 +164,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   const extendedCards = cards.slice(11, 23) // 4-col × 3-row = 12
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-page="blog">
       {/* ── 1. Hero ── */}
       {featured && (
         <section className={styles.heroSection}>
