@@ -466,7 +466,9 @@
 @media (max-width: 860px) {
   .heroSection {
     grid-template-columns: 1fr;
-    padding-top: var(--ba-header-h);
+    /* Full-bleed hero: remove --jw restriction and side padding */
+    max-width: 100%;
+    padding: var(--ba-header-h) 0 1.5rem;
   }
   .heroFeatured { aspect-ratio: 16 / 9; max-height: none; }
 
@@ -481,10 +483,14 @@
     padding: 0.75rem 1rem;
     border-right: none;
   }
+  /* Remove dangling border from last visible row (5th is hidden, 3rd is last visible) */
+  .heroRecentRow:nth-child(3) { border-bottom: none; }
   .heroRecentThumb {
     width: 56px;
     height: 56px;
   }
+  /* 2 lines max on compact rows */
+  .heroRecentTitle { -webkit-line-clamp: 2; }
   /* Hide 4th and 5th recents on tablet — keep 3 clean rows */
   .heroRecentRow:nth-child(n+4) { display: none; }
 
@@ -496,17 +502,23 @@
 }
 
 @media (max-width: 560px) {
-  .heroFeatured { max-height: 60vw; }
-  .heroRecents { display: none; }
+  /* Hero: flush with black bar when recents are hidden */
   .heroSection { padding-bottom: 0; }
+  .heroFeatured { aspect-ratio: 16 / 9; }
+  .heroRecents { display: none; }
 
   /* Single-col preview cards, 2-col extended grid */
   .previewGrid { grid-template-columns: 1fr; }
   .extendedSection,
   .filteredGrid { grid-template-columns: repeat(2, 1fr); }
 
-  /* Tighten gap on small screens */
+  /* Tighten gap and type for small 2-col cards */
   .extendedSection { gap: 1.5rem 0.75rem; }
+  .cardTitle { font-size: 0.875rem; }
   .blackBar { height: 56px; font-size: 0.9rem; }
   .thinBanner { margin-top: 2rem; }
+
+  /* Compact sidebar on small screens */
+  .previewSidebar { gap: 1.5rem; }
+  .sidebarQuote { font-size: 1.1rem; }
 }
