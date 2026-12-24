@@ -159,7 +159,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   }
 
   const featured = cards[0]
-  const heroRecents = cards.slice(1, 5)
+  const heroRecents = cards.slice(1, 6)
   const previewCards = cards.slice(5, 11)   // 2-col × 3-row = 6
   const extendedCards = cards.slice(11, 23) // 4-col × 3-row = 12
 
@@ -171,7 +171,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
           <Link href={`/blog/${featured.slug}`} className={styles.heroFeatured}>
             {featured.heroVideo ? (
               <video
-                src={cldVideo(featured.heroVideo, 1200)}
+                src={cldVideo(featured.heroVideo, 1920)}
                 autoPlay
                 muted
                 loop

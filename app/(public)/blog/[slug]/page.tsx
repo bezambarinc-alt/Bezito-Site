@@ -191,7 +191,7 @@ export default async function BlogPost({
         {post.heroVideo ? (
           <div className={`${styles.heroMedia} ${styles.heroVideo}`}>
             <video
-              src={cldVideo(post.heroVideo, 1400)}
+              src={cldVideo(post.heroVideo, 1920)}
               autoPlay
               muted
               loop
