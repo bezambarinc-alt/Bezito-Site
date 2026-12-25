@@ -68,7 +68,9 @@ function buildCsp(nonce: string | null): string {
   return [
     `default-src 'self'`,
     scriptSrc,
-    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.curator.io https://static.zohocdn.com https://salesiq.zohopublic.com`,
+    // salesiq-us.nimbuspop.com serves the custom CSS uploaded in SalesIQ
+    // (Personalization > Chat Window > Upload Custom CSS) into the chat iframe.
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.curator.io https://static.zohocdn.com https://salesiq.zohopublic.com https://salesiq-us.nimbuspop.com`,
     `font-src 'self' https://fonts.gstatic.com https://static.zohocdn.com data:`,
     `img-src 'self' data: blob: https://res.cloudinary.com https://*.curator.io https://*.cdninstagram.com https://curator-assets.b-cdn.net https://*.clarity.ms https://www.facebook.com https://c.bing.com https://*.zoho.com https://*.zohopublic.com https://static.zohocdn.com https://*.pagesense.io`,
     // The Curator feed serves Instagram video posts from its own CDN and from
