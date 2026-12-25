@@ -4,7 +4,8 @@
 .card {
   position: fixed;
   right: clamp(1rem, 2.5vw, 2rem);
-  bottom: clamp(1rem, 2.5vw, 2rem);
+  /* Sits above the SalesIQ chat bubble (55px, 10px from the corner). */
+  bottom: 5.5rem;
   z-index: var(--ba-z-overlay);
   width: min(380px, calc(100vw - 2rem));
   background: var(--ba-white);

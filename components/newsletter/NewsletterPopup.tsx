@@ -162,6 +162,7 @@ export default function NewsletterPopup() {
     <div
       ref={dialogRef}
       className={styles.card}
+      data-newsletter-popup="" /* hides the SalesIQ bubble under the mobile sheet (globals.css) */
       role="dialog"
       aria-modal="false"
       aria-labelledby="nl-popup-title"

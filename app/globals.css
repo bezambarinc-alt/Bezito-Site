@@ -481,3 +481,23 @@ html:has(main[data-page="blog"]) #baHeader {
   color: var(--ba-ink);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
 }
+
+/* Zoho SalesIQ chat bubble (#zsiq_float, 10px from the bottom-right corner).
+   Kept clear of our own fixed bottom UI:
+   - lifted above the collection "Inquire" bar while it is showing;
+   - hidden under the newsletter popup's full-width mobile sheet
+     (on desktop the popup itself sits above the bubble). */
+#zsiq_float {
+  transition: bottom 0.45s var(--ba-ease-lux) !important;
+}
+html:has([data-chat-lift]) #zsiq_float {
+  bottom: 84px !important;
+}
+@media (max-width: 600px) {
+  html:has([data-chat-lift]) #zsiq_float {
+    bottom: 74px !important;
+  }
+  html:has([data-newsletter-popup]) #zsiq_float {
+    display: none !important;
+  }
+}

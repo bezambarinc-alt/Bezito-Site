@@ -5,7 +5,7 @@ import { useDrawers } from './DrawerContext'
 import type { InquiryIntent } from '@/lib/data/inquiry-constants'
 import styles from './ConciergeDrawer.module.css'
 
-// Live chat (Zoho SalesIQ) installed 2026-12-23 (Kevin); bubble hidden, chat opens from this row.
+// Live chat (Zoho SalesIQ) installed 2026-12-23 (Kevin); opens from this row and from the bottom-right bubble.
 const SHOW_ATELIER_CHAT = true
 
 export default function ConciergeDrawer() {

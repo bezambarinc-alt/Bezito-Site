@@ -24,7 +24,11 @@ export default function FloatingCollectionCTA({ collectionName, eyebrow = 'Colle
   }, [])
 
   return (
-    <div className={`${styles.bar} ${visible ? styles.visible : ''}`} aria-hidden={!visible}>
+    <div
+      className={`${styles.bar} ${visible ? styles.visible : ''}`}
+      aria-hidden={!visible}
+      data-chat-lift={visible ? '' : undefined} /* lifts the SalesIQ bubble above this bar (globals.css) */
+    >
       <div className={styles.info}>
         <span className={styles.eyebrow}>{eyebrow}</span>
         <span className={styles.name}>{collectionName}</span>
