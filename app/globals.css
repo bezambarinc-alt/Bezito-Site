@@ -501,3 +501,9 @@ html:has([data-chat-lift]) #zsiq_float {
     display: none !important;
   }
 }
+
+/* Hide the chat bubble while our cookie banner is open (both sit bottom-right;
+   vanilla-cookieconsent puts .show--consent on <html> while the bar is shown). */
+html.show--consent #zsiq_float {
+  display: none !important;
+}
