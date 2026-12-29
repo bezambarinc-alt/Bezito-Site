@@ -25,6 +25,27 @@ function updateClarityConsent(analyticsAccepted: boolean) {
   }
 }
 
+/**
+ * Zoho SalesIQ live chat follows this banner (Zoho's own GDPR banner is off):
+ * analytics accepted → SalesIQ analytics + performance cookies on; otherwise
+ * neither. The choice is parked on window so the afterReady hook in
+ * (public)/layout.tsx can apply it if the widget loads after consent fires.
+ */
+type SiqPrivacy = { updateCookieConsent?: (c: string[]) => void }
+declare global {
+  interface Window {
+    __baSiqConsent?: string[]
+    $zoho?: { salesiq?: { privacy?: SiqPrivacy } }
+  }
+}
+function updateSalesIQConsent(analyticsAccepted: boolean) {
+  const consent = analyticsAccepted ? ['analytics', 'performance'] : []
+  window.__baSiqConsent = consent
+  try {
+    window.$zoho?.salesiq?.privacy?.updateCookieConsent?.(consent)
+  } catch { /* widget not ready yet; afterReady applies it */ }
+}
+
 export default function CookieConsentBanner() {
   const pathname = usePathname()
 
@@ -35,12 +56,14 @@ export default function CookieConsentBanner() {
         const analyticsAccepted = CookieConsent.acceptedCategory('analytics')
         updateGtagConsent(analyticsAccepted)
         updateClarityConsent(analyticsAccepted)
+        updateSalesIQConsent(analyticsAccepted)
       },
       onChange: ({ changedCategories }: { changedCategories: string[] }) => {
         if (changedCategories.includes('analytics')) {
           const analyticsAccepted = CookieConsent.acceptedCategory('analytics')
           updateGtagConsent(analyticsAccepted)
           updateClarityConsent(analyticsAccepted)
+          updateSalesIQConsent(analyticsAccepted)
         }
       },
       guiOptions: {
@@ -90,7 +113,7 @@ export default function CookieConsentBanner() {
                 {
                   title: 'Analytics',
                   description:
-                    'First-party analytics only. Page views and session counts logged to our own systems — not shared with advertising networks.',
+                    'Helps us understand how the site is used: page views and session counts, plus visit analytics for our live chat (Zoho SalesIQ). Live chat itself works either way.',
                   linkedCategory: 'analytics',
                 },
               ],

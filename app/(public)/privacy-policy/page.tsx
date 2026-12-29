@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
           <h2>7. Cookies and Tracking</h2>
           <p>
             We use cookies and similar technologies to understand how our site is used and to improve it.
-            We use Google Analytics, Microsoft Clarity and Zoho PageSense for site analytics, and the Meta (Facebook) pixel to measure and reach audiences for our own advertising.
+            We use Google Analytics, Microsoft Clarity and Zoho PageSense for site analytics, Zoho SalesIQ for our live chat, and the Meta (Facebook) pixel to measure and reach audiences for our own advertising.
             We also log page views, session counts and referral sources to our own systems.
             We do not sell your personal information. Advertising storage in Google&rsquo;s consent mode is off by default.
           </p>

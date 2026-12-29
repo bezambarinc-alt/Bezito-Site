@@ -39,6 +39,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Script id="zsiq-init" strategy="afterInteractive">{`
         window.$zoho=window.$zoho||{};
         $zoho.salesiq=$zoho.salesiq||{ready:function(){}};
+        // Apply the visitor's choice from our cookie banner (CookieConsent.tsx).
+        $zoho.salesiq.afterReady=function(){
+          try{ if(window.__baSiqConsent){ $zoho.salesiq.privacy.updateCookieConsent(window.__baSiqConsent); } }catch(e){}
+        };
       `}</Script>
       <Script
         id="zsiqscript"
