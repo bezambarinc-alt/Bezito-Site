@@ -5,6 +5,8 @@ import type { TradeRelatedCard } from '@/lib/queries'
 import TradePDPClient from './TradePDPClient'
 import MetalSwitcher, { SelectedMetalValue } from './MetalSwitcher'
 import type { MetalOption } from './MetalSwitcher'
+import VariantSwitcher from './VariantSwitcher'
+import type { TradeVariants } from '@/lib/trade-variants'
 import TradeCTA from './TradeCTA'
 import TradeRelatedCarousel from './TradeRelatedCarousel'
 import styles from './pdp.module.css'
@@ -12,6 +14,7 @@ import styles from './pdp.module.css'
 interface Props {
   product: Product
   related?: TradeRelatedCard[]
+  variants?: TradeVariants | null
 }
 
 /** Title shown in the H1 and used by generateMetadata. */
@@ -71,7 +74,7 @@ function fmt(n: number): string {
   return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2).replace(/\.?0+$/, '')
 }
 
-export default function TradePDP({ product, related }: Props) {
+export default function TradePDP({ product, related, variants }: Props) {
   const { sku, specs, stoneCount, stoneWeightEach } = product
   const { gemStone, collection, lede } = specs
 
@@ -172,6 +175,13 @@ export default function TradePDP({ product, related }: Props) {
           {metals.length > 1 && (
             <Suspense fallback={null}>
               <MetalSwitcher metals={metals} slug={product.slug} />
+            </Suspense>
+          )}
+
+          {/* 5b. Stone + total carat weight — links to sibling bracelets */}
+          {variants && (variants.stones.length > 1 || variants.sizes.length > 1) && (
+            <Suspense fallback={null}>
+              <VariantSwitcher variants={variants} />
             </Suspense>
           )}
 

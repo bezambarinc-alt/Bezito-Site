@@ -3,7 +3,8 @@ export const revalidate = 3600
 
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
-import { getProductBySlug, getTradeRelatedByCut } from '@/lib/queries'
+import { getProductBySlug, getTradeRelatedByCut, getTradeVariants } from '@/lib/queries'
+import { buildTradeVariants } from '@/lib/trade-variants'
 import TradePDP, { tradeDisplayTitle } from './TradePDP'
 
 function cutSkuPattern(sku: string): string {
@@ -46,7 +47,11 @@ export default async function TradeFlexPDPPage({
   const product = await getTradeProduct(sku)
   if (!product) notFound()
 
-  const related = await getTradeRelatedByCut(cutSkuPattern(product.sku), product.slug)
+  const [related, variantRows] = await Promise.all([
+    getTradeRelatedByCut(cutSkuPattern(product.sku), product.slug),
+    getTradeVariants(),
+  ])
+  const variants = buildTradeVariants(product.sku, variantRows)
 
-  return <TradePDP product={product} related={related} />
+  return <TradePDP product={product} related={related} variants={variants} />
 }

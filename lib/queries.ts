@@ -282,6 +282,43 @@ export async function getTradeRelatedByCut(skuPattern: string, excludeSlug: stri
   }))
 }
 
+export interface TradeVariantRow {
+  sku: string
+  slug: string
+  totalCaratWeight: number | null
+  metalImages: MetalImages | null
+  availableMetals: string[] | null
+}
+
+/**
+ * Every Flex bracelet shown on /trade/flex (same visibility rule as the grid:
+ * active, Trade, 5FLX%, has metal_images and at least one metal). Drives the
+ * Stone / Total carat weight selectors on the trade PDP.
+ */
+export async function getTradeVariants(): Promise<TradeVariantRow[]> {
+  const rows = await sql<{
+    sku: string
+    slug: string
+    total_carat_weight: string | null
+    metal_images: MetalImages | null
+    available_metals: string[] | null
+  }>(
+    `SELECT sku, slug, total_carat_weight, metal_images, available_metals
+     FROM products
+     WHERE product_channel = 'Trade' AND sku LIKE '5FLX%' AND active = true
+       AND metal_images IS NOT NULL
+       AND available_metals IS NOT NULL AND cardinality(available_metals) > 0
+     ORDER BY sku ASC`,
+  )
+  return rows.map(r => ({
+    sku: r.sku,
+    slug: r.slug,
+    totalCaratWeight: r.total_carat_weight != null ? parseFloat(r.total_carat_weight) : null,
+    metalImages: r.metal_images,
+    availableMetals: r.available_metals,
+  }))
+}
+
 /** For generateStaticParams — { category, slug } pairs for all active products. */
 export async function getAllProductParams(): Promise<{ category: string; slug: string }[]> {
   const rows = await sql<{ slug: string; category: string | null }>(
