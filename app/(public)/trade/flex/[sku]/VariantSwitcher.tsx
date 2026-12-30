@@ -8,7 +8,7 @@ import type { TradeVariants, VariantLink } from '@/lib/trade-variants'
 import styles from './pdp.module.css'
 
 /**
- * Stone + Total carat weight selectors. Each option is a link to the matching
+ * Stone + Stone size (ct each) selectors. Each option is a link to the matching
  * bracelet's own page; the selected metal (?metal=) carries over when that
  * bracelet is offered in it, otherwise it opens on its default metal.
  */
@@ -63,7 +63,7 @@ export default function VariantSwitcher({ variants }: { variants: TradeVariants 
       {sizes.length > 1 && (
         <div className={styles.metalSection}>
           <p className={styles.metalLabel}>
-            Total carat weight: <span>{activeSize?.label}</span>
+            Stone size: <span>{activeSize ? `${activeSize.label} each` : null}</span>
           </p>
           <div className={styles.sizeRow}>
             {sizes.map(s => (
@@ -74,7 +74,7 @@ export default function VariantSwitcher({ variants }: { variants: TradeVariants 
                 aria-current={s.active ? 'page' : undefined}
                 className={`${styles.sizeChip} ${s.active ? styles.sizeChipActive : ''}`}
               >
-                {s.label.replace(' ct tw', ' ct')}
+                {s.label}
               </Link>
             ))}
           </div>

@@ -316,7 +316,7 @@
   border-width: 1.5px;
 }
 
-/* Total carat weight chips (VariantSwitcher) */
+/* Stone size chips (VariantSwitcher) */
 .sizeRow {
   display: flex;
   gap: 8px;

@@ -6,8 +6,8 @@ import type { TradeVariantRow } from '@/lib/queries'
  *   5FLXEM{size}{N|E}{stone?}    emerald cut — e.g. 5FLXEM50N (N = north–south, E = east–west)
  * Stone suffix: none = diamond, BS blue sapphire, RU ruby, BD black diamond, EM emerald.
  * A "family" is cut (+ orientation for emerald); stone and size vary within it.
- * The trade PDP shows a Stone row (one tile per stone in the family) and a Total
- * carat weight row (sizes for the current stone). Only bracelets shown on
+ * The trade PDP shows a Stone row (one tile per stone in the family) and a Stone
+ * size row (ct each, for the current stone; Kevin 2026-12-29). Only bracelets shown on
  * /trade/flex are offered, so missing combinations are simply hidden.
  */
 
@@ -62,7 +62,7 @@ function toLink(r: TradeVariantRow): VariantLink | null {
   return metals.length ? { sku: r.sku, slug: r.slug, metals, fronts } : null
 }
 
-const fmtCt = (n: number) => `${n.toFixed(2)} ct tw`
+const fmtCt = (n: number) => `${n.toFixed(2)} ct`
 
 export function buildTradeVariants(currentSku: string, rows: TradeVariantRow[]): TradeVariants | null {
   const cur = parseFlexSku(currentSku)
@@ -84,13 +84,14 @@ export function buildTradeVariants(currentSku: string, rows: TradeVariantRow[]):
     stones.push({ ...pick.link, stone, label: STONE_LABELS[stone], active: stone === cur.stone })
   }
 
-  // Total carat weight row: every size of the current stone (needs a ct tw value).
+  // Stone size row: every size of the current stone, by ct each (bracelets
+  // without a Stone_Weight_Each value in Zoho are left out).
   const sizes: SizeOption[] = family
-    .filter(x => x.p.stone === cur.stone && x.r.totalCaratWeight != null)
-    .sort((a, b) => a.r.totalCaratWeight! - b.r.totalCaratWeight!)
+    .filter(x => x.p.stone === cur.stone && x.r.stoneWeightEach != null)
+    .sort((a, b) => a.r.stoneWeightEach! - b.r.stoneWeightEach!)
     .map(x => ({
       ...x.link,
-      label: fmtCt(x.r.totalCaratWeight!),
+      label: fmtCt(x.r.stoneWeightEach!),
       active: x.r.sku.toUpperCase() === currentSku.toUpperCase(),
     }))
 

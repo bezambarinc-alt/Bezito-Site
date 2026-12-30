@@ -178,7 +178,7 @@ export default function TradePDP({ product, related, variants }: Props) {
             </Suspense>
           )}
 
-          {/* 5b. Stone + total carat weight — links to sibling bracelets */}
+          {/* 5b. Stone + stone size — links to sibling bracelets */}
           {variants && (variants.stones.length > 1 || variants.sizes.length > 1) && (
             <Suspense fallback={null}>
               <VariantSwitcher variants={variants} />
